@@ -1,0 +1,23 @@
+name: An idea
+description: Something Grubbling should do, or do differently.
+labels: [idea]
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: What you want your home to do
+      description: In your own words, the way you would write it to Grubbling.
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: Why Grubbling cannot do it today
+      description: What happens when you try, or what is missing.
+
+  - type: textarea
+    id: home
+    attributes:
+      label: The devices involved
+      description: For example a heat pump, a water heater, a price sensor, and which integration they come from.

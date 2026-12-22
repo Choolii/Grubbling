@@ -1,0 +1,111 @@
+/* The "Get to know the home" page in Settings, and its card on Home. Shared parts, such as notices, rows and buttons, live in app.css. */
+
+.inventory-progress {
+  font-weight: 500;
+}
+
+.inventory-counts {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+/* A character with what it says beside it. */
+.inventory-says {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+/* The questions wait for the user, so they stand out from the rest of the page. */
+.inventory-questions {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--hot);
+}
+
+.inventory-questions .inventory-says {
+  margin-top: 0;
+}
+
+.inventory-groups-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.inventory-groups-head .section-label {
+  margin-top: 0;
+}
+
+/* A group waiting for the user: its title, what it is, and the suggestion for its main device. */
+.inventory-group {
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid var(--divider-color);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+.inventory-title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.inventory-says .inventory-title {
+  margin: 0;
+}
+
+/* The groups with only a name to suggest, folded into one section and opened on click. */
+.inventory-rest {
+  margin-top: 12px;
+}
+
+.inventory-rest-title {
+  padding: 12px 0;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.inventory-rest-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--divider-color);
+}
+
+.inventory-rest-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.inventory-rest-line .actions {
+  margin: 0;
+}
+
+/* The card on Home. The × sits at the end of the row, and looks like the chip dismiss. */
+.inventory-card-text {
+  margin: 0 0 8px;
+}
+
+.inventory-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.inventory-card-hide {
+  margin-left: auto;
+  min-width: 44px;
+}

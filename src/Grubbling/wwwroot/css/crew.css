@@ -1,0 +1,83 @@
+/* The crew: characters standing on a line. One row that scrolls sideways when it is wider than the screen. */
+
+.home-crew {
+  margin-bottom: 32px;
+}
+
+/* One row of equal columns. It fills the width, and scrolls when there is not room for everyone. */
+.home-crew-list {
+  display: grid;
+  grid-auto-columns: minmax(136px, 240px);
+  grid-auto-flow: column;
+  margin: 0;
+  padding: 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  list-style: none;
+}
+
+.home-crew-link {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-small);
+  color: var(--primary-text-color);
+  text-decoration: none;
+}
+
+.home-crew-link:hover {
+  background: var(--soft);
+}
+
+.home-crew-stand {
+  display: flex;
+  align-items: flex-end;
+  height: 62px;
+  padding-left: 8px;
+  border-bottom: 2px solid var(--primary-text-color);
+}
+
+/* The drawing has a little air under the body, so it is moved down to stand on the line. */
+.home-crew-stand .grub {
+  margin-bottom: -5px;
+}
+
+.home-crew-words {
+  display: block;
+  padding: 10px 12px 8px 8px;
+}
+
+.home-crew-name {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.home-crew-line {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--secondary-text-color);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.home-crew-ask .home-crew-line {
+  color: var(--primary-text-color);
+  font-weight: 500;
+}
+
+@media (max-width: 600px) {
+  .home-crew {
+    margin-bottom: 24px;
+  }
+
+  .home-crew-list {
+    grid-auto-columns: 148px;
+    scroll-snap-type: x mandatory;
+  }
+
+  .home-crew-member {
+    scroll-snap-align: start;
+  }
+}

@@ -1,0 +1,206 @@
+/* The table of every entity on the Storage page (js/storage-table.js). */
+
+.storage-scroll {
+  max-height: 70vh;
+  margin-top: 8px;
+  overflow: auto;
+}
+
+.storage-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.storage-grid th,
+.storage-grid td {
+  padding: 8px;
+  border-bottom: 1px solid var(--divider-color);
+  text-align: left;
+  vertical-align: top;
+}
+
+.storage-grid th {
+  color: var(--secondary-text-color);
+  font-weight: 500;
+  overflow-wrap: normal;
+}
+
+/* Entity ids and reasons are the long texts, so only they break anywhere. */
+.storage-grid td:nth-child(2) {
+  min-width: 220px;
+  overflow-wrap: anywhere;
+}
+
+.storage-grid td:nth-child(9) {
+  min-width: 160px;
+  overflow-wrap: anywhere;
+}
+
+.storage-grid .storage-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.storage-grid input[type="search"] {
+  min-width: 70px;
+  padding: 8px;
+}
+
+.storage-grid input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.storage-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.storage-check-words {
+  display: none;
+}
+
+/* The names and the filters stay in sight while the rows scroll. */
+.storage-grid thead th {
+  position: sticky;
+  z-index: 1;
+  background: var(--card-background-color);
+}
+
+.storage-grid thead tr:first-child th {
+  top: 0;
+  height: 36px;
+  box-sizing: border-box;
+}
+
+.storage-grid thead tr:nth-child(2) th {
+  top: 36px;
+}
+
+.storage-tools {
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0 0;
+}
+
+.keep-days-input {
+  display: inline-block;
+  width: 6em;
+  margin-left: 8px;
+}
+
+/* Too narrow for eight columns, so each row becomes a card: the box at the left, and each value under the name. */
+@media (max-width: 900px) {
+  .storage-grid,
+  .storage-grid thead,
+  .storage-grid tbody {
+    display: block;
+  }
+
+  .storage-grid thead tr:first-child {
+    display: block;
+  }
+
+  .storage-grid thead th,
+  .storage-grid thead tr:first-child th {
+    position: static;
+    display: none;
+    height: auto;
+    border: 0;
+  }
+
+  .storage-grid thead tr:first-child th:first-child {
+    display: block;
+    padding: 0;
+  }
+
+  .storage-check {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  thead .storage-check {
+    justify-content: flex-start;
+    padding-left: 13px;
+  }
+
+  .storage-check-words {
+    display: inline;
+  }
+
+  .storage-grid thead tr:nth-child(2) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding-bottom: 8px;
+  }
+
+  .storage-grid thead tr:nth-child(2) th:not(:first-child) {
+    display: block;
+    padding: 0;
+  }
+
+  .storage-grid tbody tr {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    padding: 8px 0;
+    border-top: 1px solid var(--divider-color);
+  }
+
+  .storage-grid tbody td,
+  .storage-grid tbody td:nth-child(n) {
+    grid-column: 2;
+    min-width: 0;
+    padding: 1px 4px;
+    border: 0;
+    text-align: left;
+  }
+
+  .storage-grid tbody td:nth-child(n + 3) {
+    overflow-wrap: anywhere;
+  }
+
+  .storage-grid tbody td:first-child {
+    grid-column: 1;
+    grid-row: 1 / span 8;
+    padding: 0;
+  }
+
+  .storage-grid tbody td:nth-child(2) {
+    padding-top: 12px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .storage-grid tbody td:nth-child(n + 3)::before {
+    content: attr(data-label) ": ";
+    color: var(--secondary-text-color);
+  }
+
+  .storage-grid tbody td:empty {
+    display: none;
+  }
+
+  .storage-tools-active {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 0 -16px;
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--divider-color);
+    background: var(--card-background-color);
+  }
+
+  .storage-tools-active .button {
+    flex: 1 1 0;
+    padding: 4px 8px;
+  }
+
+  .storage-tools label {
+    flex: 0 0 100%;
+  }
+}

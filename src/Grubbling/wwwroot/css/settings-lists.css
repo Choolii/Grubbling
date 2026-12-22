@@ -1,0 +1,154 @@
+/* The lists of the Settings pages: AI providers and their models, devices, and the clients of MCP access. */
+
+/* ---------- Provider list ---------- */
+
+.provider + .provider {
+  margin-top: 8px;
+  border-top: 1px solid var(--divider-color);
+}
+
+.provider-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* The models sit under their provider's row, indented, each with a line between it and the next. */
+.provider-models {
+  margin: 0 0 8px;
+  padding-left: 16px;
+}
+
+.model + .model {
+  border-top: 1px solid var(--divider-color);
+}
+
+.model-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+/* The result of Test sits under its row. It is hidden until a test or an action has something to say. */
+.provider-result {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+/* Mixed towards --strong, so both also read on a light card. */
+.test-ok {
+  color: color-mix(in srgb, var(--success-color) 65%, var(--strong));
+}
+
+.test-error {
+  color: color-mix(in srgb, var(--error-color) 75%, var(--strong));
+}
+
+/* ---------- Devices ---------- */
+
+.device-search {
+  margin: 8px 0;
+}
+
+#device-body > .check-row {
+  margin-top: 0;
+}
+
+/* Each device is a row with its form under it, so the line between two devices is set on the device itself. */
+.device + .device {
+  border-top: 1px solid var(--divider-color);
+}
+
+.device-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+/* Rooms head the list of all devices. */
+.device-room {
+  margin-top: 16px;
+  padding: 6px 10px;
+  border-radius: var(--radius-small);
+  background: var(--soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* The form stands on its own surface, so it is clear which rows are the list. */
+.device-form {
+  margin-bottom: 12px;
+  padding: 0 12px 12px;
+  border: 1px solid var(--divider-color);
+  border-radius: var(--radius);
+}
+
+/* The checkbox row sits under the field that holds its help text, so it does not need space of its own. */
+.device-form .check-row {
+  margin-top: 0;
+}
+
+/* ---------- MCP clients ---------- */
+
+.mcp-client {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--divider-color);
+}
+
+.mcp-client .agent-row-main {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mcp-client .agent-row-name {
+  font-weight: 500;
+}
+
+.mcp-client .agent-row-line {
+  overflow: visible;
+  white-space: normal;
+  color: var(--secondary-text-color);
+  font-size: 13px;
+}
+
+.mcp-client .check-row,
+.mcp-client .actions {
+  margin: 0;
+}
+
+/* The two buttons take a line of their own, with Remove at the far end. */
+.mcp-client .actions {
+  display: flex;
+  flex: 1 0 100%;
+}
+
+#mcp-settings-body .actions .field {
+  flex: 1 1 220px;
+  width: auto;
+}
+
+/* ---------- Phones ---------- */
+
+/* The buttons take a line of their own, so the name keeps the full width. */
+@media (max-width: 600px) {
+  .provider .row,
+  .model .row {
+    flex-wrap: wrap;
+  }
+
+  .provider-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}

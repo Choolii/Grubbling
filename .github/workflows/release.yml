@@ -1,0 +1,90 @@
+# Publishes a release when a version tag such as v0.1.0 or v0.1.0-alpha is pushed. It builds the app, puts it in one image per
+# architecture on ghcr.io, and makes a GitHub release. Home Assistant then pulls the image, so users never build .NET.
+#
+# The tag names the release. The image is named by the version in addon/config.yaml, because that is the one Home Assistant
+# asks for. The two differ: the add-on version goes up with every build, a release does not.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Read the version
+        id: version
+        run: |
+          version=$(grep -E '^version:' addon/config.yaml | sed -E 's/version:[[:space:]]*"?([^"[:space:]]+)"?.*/\1/')
+          if [ -z "$version" ]; then
+            echo "No version found in addon/config.yaml."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # Image names on ghcr.io must be lower case.
+          echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Test
+        run: dotnet test Grubbling.slnx -c Release
+
+      # The same build prepare-addon.ps1 makes. It is portable .NET, so one build runs on both architectures.
+      - name: Build the app
+        run: dotnet publish src/Grubbling/Grubbling.csproj -c Release -o addon/app "-p:Version=${{ steps.version.outputs.version }}"
+
+      - uses: docker/setup-qemu-action@v3
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # One image per architecture, named the way Home Assistant expects for image: ghcr.io/<owner>/grubbling-{arch}.
+      - name: Build and push amd64
+        uses: docker/build-push-action@v6
+        with:
+          context: addon
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/${{ steps.version.outputs.owner }}/grubbling-amd64:${{ steps.version.outputs.version }}
+          labels: |
+            io.hass.type=addon
+            io.hass.arch=amd64
+            io.hass.version=${{ steps.version.outputs.version }}
+
+      - name: Build and push aarch64
+        uses: docker/build-push-action@v6
+        with:
+          context: addon
+          platforms: linux/arm64
+          push: true
+          tags: ghcr.io/${{ steps.version.outputs.owner }}/grubbling-aarch64:${{ steps.version.outputs.version }}
+          labels: |
+            io.hass.type=addon
+            io.hass.arch=aarch64
+            io.hass.version=${{ steps.version.outputs.version }}
+
+      - name: Make the GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # A tag with a dash, such as v0.1.0-alpha, is a pre-release.
+          prerelease=""
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            prerelease="--prerelease"
+          fi
+          gh release create "$GITHUB_REF_NAME" --title "Grubbling $GITHUB_REF_NAME (add-on ${{ steps.version.outputs.version }})" --generate-notes $prerelease

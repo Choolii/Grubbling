@@ -1,0 +1,31 @@
+configuration:
+  log_level:
+    name: Log level
+    description: How much the add-on writes to its log.
+  dry_run:
+    name: Dry run
+    description: Grubbling plans everything and shows what it would do, but switches no device.
+  direct_api:
+    name: Direct API
+    description: Lets others than Home Assistant's own login reach the API on port 8099. It has no login of its own, so keep this off.
+  ai_daily_limit:
+    name: AI limit per day
+    description: The most the AI may cost in a day (UTC), in the currency of the prices you gave the models. Models without a price are not counted. Empty means no limit.
+  problem_notify_service:
+    name: Notify about problems
+    description: A notify service that hears about failed calls and warnings, such as notify.mobile_app_pixel. Empty sends nothing.
+  influx_url:
+    name: InfluxDB address
+    description: Only when the home sends its history to InfluxDB too. Grubbling reads it and never writes to it.
+  influx_database:
+    name: InfluxDB database
+  influx_username:
+    name: InfluxDB username
+  influx_password:
+    name: InfluxDB password
+  influx_token:
+    name: InfluxDB token
+    description: For InfluxDB 2.x, instead of a username and password.
+network:
+  8099/tcp: Direct API access for testing (no login, leave empty normally)
+  8098/tcp: Grubbling MCP (enable only when connecting a trusted client)

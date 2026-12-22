@@ -1,0 +1,174 @@
+/* The controls every page shares: buttons, fields, chips and notices. */
+
+/* ---------- Buttons ---------- */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* A plain button. The filled one is for the main thing to do. */
+.button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--soft);
+  color: var(--primary-text-color);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* A link that looks like a button. A real button centres its text by itself, a link does not. */
+a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+.button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary-text-color) 10%, var(--card-background-color));
+}
+
+.button:disabled {
+  color: var(--disabled-text-color);
+  cursor: default;
+}
+
+.button-filled {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.button-filled:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 88%, var(--strong));
+}
+
+.button-filled:disabled {
+  background: var(--bar-soft);
+  color: var(--secondary-text-color);
+}
+
+/* Mixed towards --strong, so the red also reads on the tinted button. */
+.button-danger {
+  color: color-mix(in srgb, var(--error-color) 75%, var(--strong));
+}
+
+/* Buttons inside a row can be a little lower where a mouse is used. */
+@media (min-width: 601px) {
+  .row .button {
+    min-height: 36px;
+  }
+}
+
+/* A back link is small text, so on a phone it gets the height of a touch target. */
+@media (max-width: 600px) {
+  a.back-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* ---------- Fields ---------- */
+
+.field {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--bar);
+  border-radius: var(--radius);
+  background: var(--card-background-color);
+  color: var(--primary-text-color);
+  font: inherit;
+  resize: vertical;
+}
+
+.field:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.field::placeholder {
+  color: var(--secondary-text-color);
+}
+
+/* The open list of a select is drawn by the browser, which does not take the field's colours by itself. */
+select.field option {
+  background: var(--card-background-color);
+  color: var(--primary-text-color);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
+}
+
+/* iOS zooms the page when a field with smaller text gets focus. */
+@media (max-width: 600px) {
+  input,
+  select,
+  textarea,
+  input.field,
+  select.field,
+  textarea.field {
+    font-size: 16px;
+  }
+}
+
+/* ---------- Chips ---------- */
+
+.chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  color: var(--primary-text-color);
+  background: var(--soft);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.chip-primary {
+  background: var(--hold);
+}
+
+.chip-success {
+  background: var(--cool);
+}
+
+.chip-warning {
+  background: var(--hot);
+}
+
+.chip-error {
+  background: color-mix(in srgb, var(--error-color) 22%, var(--card-background-color));
+}
+
+.chip-neutral {
+  background: color-mix(in srgb, var(--primary-text-color) 10%, var(--card-background-color));
+}
+
+/* ---------- Notices ---------- */
+
+/* A notice is a short message in a tinted box, such as an error or a problem with an instruction. */
+.notice {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--error-color) 12%, var(--card-background-color));
+  color: var(--primary-text-color);
+  overflow-wrap: anywhere;
+}
+
+.notice-warning {
+  background: var(--hot);
+}

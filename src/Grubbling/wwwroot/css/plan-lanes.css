@@ -1,0 +1,90 @@
+/* One lane per device under the bars, on the same time axis. Each planned thing is a button. */
+
+.lane {
+  padding-top: 8px;
+}
+
+/* The name stays in sight while the chart is scrolled sideways, and covers the now-line so it can be read. */
+.lane-name {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--card-background-color);
+  display: inline-block;
+  max-width: 280px;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.lane-track {
+  position: relative;
+  height: 32px;
+  margin-top: 3px;
+  border-radius: var(--radius-small);
+  background: var(--soft);
+}
+
+.block {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  min-width: 6px;
+  box-sizing: border-box;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.block-hold {
+  background: var(--hold);
+  color: var(--primary-text-color);
+}
+
+.block.is-past {
+  opacity: 0.45;
+}
+
+/* A single call at one time, such as a temperature: a small mark, not a stretch. */
+.block-point {
+  width: 10px;
+  transform: translateX(-5px);
+}
+
+.block[aria-pressed="true"] {
+  z-index: 2;
+  opacity: 1;
+  box-shadow: inset 0 0 0 2px var(--card-background-color), inset 0 0 0 4px var(--primary-text-color);
+}
+
+.block:focus-visible {
+  z-index: 3;
+  outline-offset: -2px;
+}
+
+/* Inline-block, so its width is the text's own and can be compared with the block's. */
+.block-label {
+  display: inline-block;
+  padding: 0 2px;
+}
+
+.block-label.is-hidden {
+  visibility: hidden;
+}
+
+@media (max-width: 600px) {
+  .lane-track {
+    height: 44px;
+  }
+}

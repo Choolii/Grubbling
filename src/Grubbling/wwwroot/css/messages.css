@@ -1,0 +1,264 @@
+/* The Messages tab: the chats on the left and the thread or the profile on the right. Shared parts, such as chips, buttons,
+   fields, the detail lines and the back link, live in app.css, instructions.css and settings.css. */
+
+/* ---------- The two panes ---------- */
+
+/* Wide screens show the chats and the thread side by side. The height fits the window under the tabs. */
+.messages-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+  /* The window less the header (--header-room) and the page's padding, so only the thread scrolls. */
+  height: calc(100vh - var(--header-room) - 32px);
+  height: calc(100dvh - var(--header-room) - 32px);
+  box-sizing: border-box;
+  min-height: 280px;
+  overflow: hidden;
+  background: var(--card-background-color);
+  border: 1px solid var(--divider-color);
+  border-radius: var(--radius);
+}
+
+/* The header is one row on a wide screen and two below that, as in app.css. */
+.messages-layout {
+  --header-room: 49px;
+}
+
+@media (max-width: 1000px) {
+  .messages-layout {
+    --header-room: 97px;
+  }
+}
+
+/* On a phone the chat uses the whole screen under the header. */
+@media (max-width: 700px) {
+  .page:has(> #view-messages:not([hidden])) {
+    padding: 0;
+  }
+
+  .messages-layout {
+    height: calc(100vh - var(--header-room));
+    height: calc(100dvh - var(--header-room));
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+.messages-list {
+  min-height: 0;
+  overflow-y: auto;
+  border-right: 1px solid var(--divider-color);
+}
+
+.messages-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.empty-main {
+  margin: auto;
+  padding: 16px;
+  text-align: center;
+}
+
+/* On a phone the chats and the chat take the whole screen in turn. data-pane says which one is open. */
+@media (max-width: 700px) {
+  .messages-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .messages-layout[data-pane="list"] .messages-main {
+    display: none;
+  }
+
+  .messages-layout[data-pane="chat"] .messages-list {
+    display: none;
+  }
+
+  .messages-list {
+    border-right: 0;
+  }
+}
+
+/* The way back to the chats only shows where the chats are not beside the chat. */
+@media (min-width: 701px) {
+  .thread-back {
+    display: none;
+  }
+}
+
+/* ---------- Avatar ---------- */
+
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- The chats ---------- */
+
+.chat-empty {
+  padding: 16px;
+}
+
+.chat-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  color: var(--primary-text-color);
+  text-decoration: none;
+}
+
+.chat-row + .chat-row {
+  border-top: 1px solid var(--divider-color);
+}
+
+/* Grubbling itself, pinned first, with a firmer line before the other agents. */
+.chat-row-main {
+  border-bottom: 2px solid var(--divider-color);
+}
+
+.chat-row-main .chat-name {
+  font-weight: 600;
+}
+
+.chat-row[aria-current="page"] {
+  background: var(--soft);
+}
+
+.chat-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.chat-top,
+.chat-bottom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.chat-name {
+  flex: 1;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-time {
+  flex: none;
+  color: var(--secondary-text-color);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.chat-preview {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--secondary-text-color);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* "typing…" in the accent colour, so a chat with an agent that is working stands out. */
+.chat-typing {
+  color: var(--accent);
+  font-style: italic;
+}
+
+/* ---------- The profile ---------- */
+
+.profile {
+  flex: 1;
+  min-height: 0;
+  padding: 16px;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.profile .card {
+  margin-bottom: 16px;
+}
+
+.profile-top {
+  margin-bottom: 16px;
+}
+
+.profile-controls {
+  margin-bottom: 16px;
+}
+
+.profile-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-titles {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.profile-name {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+/* The mission keeps the line breaks the user wrote. */
+.profile .mission {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: var(--soft);
+  white-space: pre-line;
+}
+
+/* ---------- Notes ---------- */
+
+.note {
+  padding: 12px 0;
+  border-top: 1px solid var(--divider-color);
+}
+
+.note-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note-meta {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.note-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.note-edit,
+.note-add {
+  margin-top: 12px;
+}
+
+.note-add {
+  padding-top: 12px;
+  border-top: 1px solid var(--divider-color);
+}

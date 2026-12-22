@@ -1,0 +1,173 @@
+/* The pages of the Agents tab. Shared parts, such as chips, notices, buttons, fields and the page sections, live in
+   app.css and instructions.css. */
+
+/* The view stacks its parts, rather than laying them out in the grid of the cards. */
+#agents-view {
+  display: block;
+}
+
+/* Not clipped, so the Save row of a form can stick to the bottom of the screen. */
+#agents-view .card {
+  margin-bottom: 16px;
+  overflow: visible;
+}
+
+/* ---------- The rows: the list of runs, and the MCP clients under Settings. ---------- */
+
+.agent-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 0;
+  color: var(--primary-text-color);
+  text-decoration: none;
+}
+
+.agent-row + .agent-row {
+  border-top: 1px solid var(--divider-color);
+}
+
+/* A row whose newest run failed. The tint is the same warning colour as a warning notice. */
+.agent-row-warning {
+  margin: 0 -8px;
+  padding: 8px;
+  border-radius: var(--radius-small);
+  background: var(--hot);
+}
+
+.agent-row-warning + .agent-row,
+.agent-row + .agent-row-warning {
+  border-top: 0;
+}
+
+.agent-row-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.agent-row-name {
+  overflow: hidden;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* One line of what the agent does and when it last ran. It never wraps, so every row is the same height. */
+.agent-row-line {
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--secondary-text-color);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-row-chips {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.agent-row-chevron {
+  flex: none;
+  color: var(--secondary-text-color);
+  font-size: 20px;
+}
+
+/* On a phone the chips sit under the name, so the name keeps the full width. */
+@media (max-width: 600px) {
+  .agent-row {
+    flex-wrap: wrap;
+  }
+
+  .agent-row-main {
+    flex-basis: 100%;
+  }
+
+  .agent-row-chevron {
+    margin-left: auto;
+  }
+}
+
+/* ---------- The page of one run: each step in its own block ---------- */
+
+.run-steps {
+  margin-left: 0;
+  padding: 0;
+  border: 0;
+}
+
+.run-steps .made-step {
+  margin-bottom: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--divider-color);
+  border-radius: var(--radius-small);
+}
+
+/* What the AI wrote between its tool calls stands apart from the calls. */
+.run-steps .run-reply {
+  background: var(--soft);
+}
+
+/* Long answers wrap, and scroll inside their own box. */
+#agents-view .made-json {
+  max-height: 320px;
+  overflow: auto;
+  border-radius: var(--radius-small);
+  background: var(--soft);
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .run-steps .made-step {
+    padding: 12px;
+  }
+}
+
+/* ---------- The page of one agent: the tools as chips ---------- */
+
+.agent-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+/* The summary is normal text. Its line breaks are kept, and a long word wraps. */
+.agent-summary {
+  margin-top: 4px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* A link inside a line of text, such as "See its work" or "Agents". */
+.agent-link {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+/* ---------- Suggestions on the Home card, and the notify services of the form ---------- */
+
+.suggestion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* One MCP client on the MCP page: its name and last connection, with its buttons on the right. */
+.mcp-client {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.mcp-client + .mcp-client {
+  border-top: 1px solid var(--divider-color);
+}

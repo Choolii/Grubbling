@@ -1,0 +1,439 @@
+/* Instructions view. Shared parts, such as chips, notices, fields and buttons, live in app.css and controls.css. */
+
+/* ---------- The filter row, with the New button at its right ---------- */
+
+/* The filters take the room that is left, so a long row scrolls inside itself and the button stays in place. */
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.filter-row .sub-tabs {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.filter-row .button {
+  flex: none;
+}
+
+/* ---------- The new box ---------- */
+
+.new-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px 12px;
+}
+
+.new-heading p {
+  font-size: 13px;
+}
+
+.new-card textarea {
+  min-height: 112px;
+  font-size: 17px;
+}
+
+.new-card .draft-with {
+  margin-top: 8px;
+}
+
+.drafting {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+/* ---------- The list: a card for each instruction ---------- */
+
+.instruction-grid {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: 12px;
+}
+
+.instruction-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 16px 20px;
+  border: 1px solid var(--divider-color);
+  border-radius: var(--radius);
+  background: var(--card-background-color);
+  color: var(--primary-text-color);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.instruction-card:hover {
+  border-color: var(--bar);
+}
+
+/* The name wraps to three lines at most, then it is cut with an ellipsis. The page shows it all. */
+.instruction-card-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.instruction-card-line {
+  color: var(--secondary-text-color);
+  font-size: 13px;
+}
+
+.instruction-card-asking {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.instruction-card-next {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* At the bottom, so the chips of the cards in one row line up. */
+.instruction-card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+/* A small dot in warning colour, for an instruction that has a problem or waits for an answer. */
+.attention-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warning-color);
+}
+
+/* ---------- The page of one instruction ---------- */
+
+/* The page holds a back link and one card, in a column narrow enough to read. */
+#instruction-page {
+  display: block;
+  max-width: 800px;
+  margin-inline: auto;
+}
+
+#instruction-page .back-link {
+  margin-bottom: 8px;
+}
+
+.instruction-header {
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.page-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.page-section {
+  margin-top: 20px;
+}
+
+.instruction-header + .card-body > .page-section:first-child {
+  margin-top: 0;
+}
+
+.section-label {
+  margin: 12px 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.page-section > .section-label:first-child {
+  margin-top: 0;
+}
+
+.detail-line {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+/* What it does, one part a line, in a tinted box so it reads before anything else. */
+.does {
+  margin: 0 0 8px;
+  padding: 4px 16px;
+  border-radius: var(--radius);
+  background: var(--soft);
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.does li {
+  padding: 8px 0;
+}
+
+.does li + li {
+  border-top: 1px solid var(--divider-color);
+}
+
+.does:empty {
+  display: none;
+}
+
+.when {
+  margin-top: 12px;
+}
+
+.when .tl-strip {
+  height: 72px;
+}
+
+/* The day plan's steps, one a line. */
+.day-steps {
+  margin-top: 12px;
+}
+
+.day-steps h4 {
+  margin: 0;
+}
+
+.day-steps .detail-line {
+  padding: 6px 0;
+  margin: 0;
+}
+
+.day-steps .detail-line + .detail-line {
+  border-top: 1px solid var(--divider-color);
+}
+
+.check-ok {
+  margin-top: 4px;
+  color: color-mix(in srgb, var(--success-color) 65%, var(--strong));
+  overflow-wrap: anywhere;
+}
+
+.problem-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page-actions {
+  margin-top: 20px;
+}
+
+.card-feedback:empty {
+  display: none;
+}
+
+/* Delete sits apart at the bottom, and stays quiet until it is wanted. */
+.danger-zone {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider-color);
+}
+
+.danger-zone .button {
+  background: none;
+  font-weight: 500;
+}
+
+/* ---------- The AI's questions ---------- */
+
+.asking {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.question-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.question {
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--hot);
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+/* The answer box runs the full width of the card, with the Answer button under it. */
+.answer-row {
+  margin-top: 12px;
+}
+
+/* ---------- Links ---------- */
+
+.automation-link,
+.device-link {
+  color: var(--accent);
+}
+
+/* Forget on a lesson. It looks like a link, and it is a button so the keyboard reaches it. */
+.lesson-forget {
+  flex: none;
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.lesson-forget:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------- How it was made: a vertical list of steps ---------- */
+
+.made {
+  margin-top: 20px;
+}
+
+.made > summary {
+  display: list-item;
+  cursor: pointer;
+}
+
+.made-steps {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A dot marks each step, and a thin line joins it to the next one. */
+.made-step {
+  position: relative;
+  min-width: 0;
+  padding: 0 0 16px 24px;
+}
+
+.made-step::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--bar);
+}
+
+.made-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 19px;
+  bottom: -2px;
+  left: 6px;
+  width: 1px;
+  background: var(--divider-color);
+}
+
+.made-label {
+  font-weight: 500;
+}
+
+.made-quote {
+  margin: 6px 0 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-small);
+  background: var(--soft);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.made-line {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+.made-speaker {
+  display: inline-block;
+  min-width: 32px;
+  margin-right: 6px;
+  color: var(--secondary-text-color);
+  font-size: 13px;
+}
+
+.made-group {
+  margin-top: 8px;
+  color: var(--secondary-text-color);
+  font-size: 13px;
+}
+
+.made-entity {
+  color: var(--secondary-text-color);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.made-list {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+
+.made-step .button {
+  margin-top: 8px;
+}
+
+/* The JSON is shown as text, in a box that scrolls by itself. */
+.made-json {
+  max-height: 320px;
+  margin: 8px 0 0;
+  padding: 12px;
+  overflow: auto;
+  border-radius: var(--radius-small);
+  background: var(--soft);
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .new-heading {
+    padding: 16px 16px 12px;
+  }
+
+  .instruction-card {
+    padding: 14px 16px;
+  }
+
+  .made > summary {
+    min-height: 44px;
+    line-height: 44px;
+  }
+
+  .made-step a,
+  .lesson-forget {
+    display: inline-block;
+    min-height: 44px;
+    line-height: 44px;
+  }
+
+  .page-actions .button {
+    flex: 1 1 auto;
+  }
+}

@@ -1,0 +1,316 @@
+/* The form for a new agent and for editing one. */
+
+/* ---------- The form: the schedule rows ---------- */
+
+.schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* A time, its days and the × button. On a phone the days take a line of their own. */
+.schedule-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.schedule-row .field {
+  width: auto;
+}
+
+.day-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.day-toggle {
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: var(--soft);
+  color: var(--primary-text-color);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.day-toggle[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.schedule-add {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+
+.schedule-remove {
+  min-width: 44px;
+  padding: 0;
+  font-size: 18px;
+}
+
+/* ---------- The form: the cron section, folded under the times ---------- */
+
+.cron-advanced {
+  margin: 8px 0;
+}
+
+.cron-advanced > summary {
+  cursor: pointer;
+  color: var(--secondary-text-color);
+}
+
+.cron-describe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.cron-describe .form-field {
+  flex: 1 1 220px;
+}
+
+.cron-preview,
+.cron-answer {
+  margin-top: 8px;
+}
+
+.cron-times {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+
+.cron-answer-expression {
+  font-family: monospace;
+  font-weight: 500;
+}
+
+/* A text button that looks like a link, such as Clear. */
+.button-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* An event: its kind, then the fields of that kind, then the × button. The fields wrap under the kind on a phone. */
+.event-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.event-row > .field {
+  width: auto;
+}
+
+.event-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.event-row .form-field {
+  margin-top: 0;
+  min-width: 140px;
+}
+
+/* A field of another kind is hidden, and the flex rules above must not show it again. */
+.event-row [hidden] {
+  display: none;
+}
+
+/* ---------- The form: what it may see, and the tools ---------- */
+
+.scope-block {
+  margin-top: 8px;
+}
+
+.scope-block .form-label {
+  display: block;
+  margin-top: 8px;
+}
+
+.scope-block .check-row {
+  margin-top: 4px;
+}
+
+.tool-group + .tool-group {
+  margin-top: 8px;
+}
+
+.tool-option {
+  margin-top: 4px;
+}
+
+.tool-option .check-row {
+  margin-top: 0;
+}
+
+.tool-option .form-help {
+  margin-left: 28px;
+}
+
+/* ---------- The form: what the agent may act on, one row a device ---------- */
+
+.act-row {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider-color);
+}
+
+.act-row .field {
+  margin-top: 0;
+}
+
+.act-services .check-row {
+  margin-top: 4px;
+}
+
+.act-row > .button {
+  justify-self: start;
+}
+
+/* ---------- The form: the two limits, side by side ---------- */
+
+.limit-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.limit-row .form-field {
+  margin-top: 0;
+}
+
+/* ---------- The form: its parts ---------- */
+
+/* Each part of the form is set apart by a line, with its explanation right under its name. */
+#agents-view form > .form-field {
+  margin-top: 20px;
+}
+
+#agents-view form > div.form-field {
+  padding-top: 20px;
+  border-top: 1px solid var(--divider-color);
+}
+
+#agents-view form > div.form-field > .form-label {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+#agents-view form > div.form-field > .form-help {
+  order: 1;
+}
+
+#agents-view form > div.form-field > :not(.form-label, .form-help) {
+  order: 2;
+  margin-top: 8px;
+}
+
+#agents-view .form-help {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+#agents-view .check-row {
+  min-height: 32px;
+  overflow-wrap: anywhere;
+}
+
+#agents-view .check-row input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+/* A refused save says why just above the buttons, wherever the form is scrolled to. 69px is the height of that row. */
+#agents-view form > .card-feedback {
+  position: sticky;
+  bottom: 69px;
+  background: var(--card-background-color);
+}
+
+/* Save and Cancel stay in reach while the long form scrolls. */
+#agents-view form > .actions {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--divider-color);
+  background: var(--card-background-color);
+}
+
+@media (max-width: 600px) {
+  /* A little less room at the sides, so the seven days fit on one line. */
+  #agents-view form {
+    margin: 0 -4px;
+  }
+
+  #agents-view .check-row {
+    min-height: 44px;
+    margin-top: 0;
+  }
+
+  .day-toggles {
+    display: grid;
+    order: 1;
+    width: 100%;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .day-toggle {
+    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .cron-advanced > summary {
+    min-height: 44px;
+    line-height: 44px;
+  }
+
+  .event-row > .field,
+  .event-fields,
+  .event-fields > .form-field,
+  .event-row > .form-field {
+    width: 100%;
+  }
+
+  .button-link {
+    min-height: 44px;
+  }
+}
+
+/* The captions inside "Act in the home", and the room between its parts. */
+#agents-view form div .form-label ~ .form-label,
+.act-row + .button + .form-label {
+  display: block;
+  margin-top: 20px;
+}
+
+/* Each event is a part of its own, with its × button at the right. */
+.event-row + .event-row {
+  padding-top: 12px;
+  border-top: 1px solid var(--divider-color);
+}
+
+.event-row > .schedule-remove {
+  margin-left: auto;
+}

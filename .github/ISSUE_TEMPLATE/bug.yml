@@ -1,0 +1,52 @@
+name: Something does not work
+description: Grubbling did something wrong, or did not do what you expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing Grubbling. Please leave out keys, tokens, passwords and your home's address or IP.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: instruction
+    attributes:
+      label: The instruction
+      description: The text you wrote, if the problem is about an instruction. The draft or the plan helps too.
+
+  - type: textarea
+    id: timeline
+    attributes:
+      label: The timeline or the add-on log
+      description: The lines around the problem, from History → Timeline or the add-on's Log tab.
+      render: text
+
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Grubbling (Settings → About and safety) and Home Assistant.
+      placeholder: Grubbling 0.49.1, Home Assistant 2026.11.1
+    validations:
+      required: true
+
+  - type: input
+    id: ai
+    attributes:
+      label: AI provider and model
+      placeholder: OpenAI-compatible, gpt-…  /  Ollama, llama…
+
+  - type: dropdown
+    id: dry_run
+    attributes:
+      label: Dry run
+      options:
+        - "On"
+        - "Off"

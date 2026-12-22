@@ -1,0 +1,160 @@
+/* "What is decided": the list in time order, and the details of the selected row. */
+
+.plan-heading {
+  margin: 0 12px 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.decided-list > .muted,
+.decided-list > .notice {
+  margin-right: 12px;
+  margin-left: 12px;
+}
+
+.decided-row {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--primary-text-color);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.decided-row:hover,
+.decided-row[aria-pressed="true"] {
+  background: var(--soft);
+}
+
+.decided-row[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.decided-when {
+  display: flex;
+  flex-direction: column;
+  color: var(--secondary-text-color);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.decided-what {
+  overflow-wrap: anywhere;
+}
+
+.decided-what strong {
+  font-weight: 600;
+}
+
+.decided-what .chip {
+  margin-left: 6px;
+}
+
+.fold {
+  margin: 8px 12px 0;
+  border-top: 1px solid var(--divider-color);
+}
+
+.fold summary {
+  display: list-item;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 11px 0;
+  color: var(--secondary-text-color);
+  cursor: pointer;
+}
+
+.fold .decided-row {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.plan-note {
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Details ---------- */
+
+.detail-title {
+  margin-top: 2px;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.detail-reason {
+  max-width: 56ch;
+  margin-top: 8px;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.compare {
+  max-width: 420px;
+  margin-top: 20px;
+}
+
+.compare-row {
+  margin-bottom: 10px;
+}
+
+.compare-text {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.compare-bar {
+  height: 10px;
+  min-width: 2px;
+  margin-top: 4px;
+  border-radius: 0 4px 4px 0;
+}
+
+.compare-during .compare-bar {
+  background: var(--accent);
+}
+
+.compare-whole .compare-bar {
+  background: var(--bar);
+}
+
+.compare-basis {
+  color: var(--secondary-text-color);
+  font-size: 13px;
+}
+
+.decider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.decider strong {
+  font-weight: 600;
+}
+
+.decided-detail .check-line {
+  margin-top: 12px;
+}
+
+/* The plain button sits on the soft panel, so it takes the card's colour. */
+.decided-detail .button {
+  margin-top: 16px;
+  border: 1px solid var(--divider-color);
+  background: var(--card-background-color);
+}

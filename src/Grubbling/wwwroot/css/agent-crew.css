@@ -1,0 +1,94 @@
+/* The list of agents as a crew of cards, and the character beside an agent's name. */
+
+/* ---------- The crew ---------- */
+
+.crew-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.crew-intro {
+  max-width: 70ch;
+  margin-top: 4px;
+}
+
+.crew-group {
+  margin-top: 24px;
+}
+
+.crew-group > .muted {
+  margin-top: 8px;
+}
+
+.crew {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.crew-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--divider-color);
+  border-radius: var(--radius);
+  background: var(--card-background-color);
+  color: var(--primary-text-color);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+a.crew-card:hover {
+  border-color: var(--bar);
+}
+
+.crew-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.crew-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* Long texts stop after a few lines, so the cards stay even. The agent's page has all of it. */
+a .crew-what,
+.crew-last {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.crew-last {
+  -webkit-line-clamp: 2;
+}
+
+.crew-fact {
+  color: var(--secondary-text-color);
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .crew-card {
+    padding: 16px;
+  }
+}
+
+/* The character and the name at the top of an agent's page or run. */
+.who {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}

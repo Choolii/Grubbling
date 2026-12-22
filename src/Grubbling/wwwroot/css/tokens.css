@@ -1,0 +1,106 @@
+/*
+ * The colours, shapes and fonts of the app. The first block holds Home Assistant's default themes: when the page runs
+ * inside Home Assistant, js/theme.js copies the live values over them, so a custom theme shows too. The second block
+ * holds Grubbling's own tokens, all derived from those, so every theme gets them.
+ */
+
+/* ---------- Home Assistant's variables ---------- */
+
+:root {
+  --primary-color: #009ac7;
+  --accent-color: #ff9800;
+  --primary-background-color: #fafafa;
+  --secondary-background-color: #e5e5e5;
+  --card-background-color: #ffffff;
+  --primary-text-color: #141414;
+  --secondary-text-color: #5e5e5e;
+  --disabled-text-color: #bdbdbd;
+  --divider-color: rgba(0, 0, 0, 0.12);
+  --error-color: #db4437;
+  --warning-color: #ffa600;
+  --success-color: #43a047;
+  --info-color: #039be5;
+  --state-icon-color: #44739e;
+
+  /* The header follows the page colours unless Home Assistant sets its own (see theme.js). */
+  --app-header-background-color: var(--card-background-color);
+  --app-header-text-color: var(--primary-text-color);
+}
+
+/* data-dark is set by theme.js from Home Assistant's real background. Without it, the operating system decides. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-dark="false"]) {
+    --primary-background-color: #111111;
+    --secondary-background-color: #282828;
+    --card-background-color: #1c1c1c;
+    --primary-text-color: #e1e1e1;
+    --secondary-text-color: #9b9b9b;
+    --disabled-text-color: #6f6f6f;
+    --divider-color: rgba(225, 225, 225, 0.12);
+  }
+}
+
+/* ---------- Light or dark ---------- */
+
+/* --strong is the far end of the scale, mixed into a colour to make it read better. color-scheme makes native controls
+   and scrollbars match. */
+:root {
+  --strong: #000000;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-dark="false"]) {
+    --strong: #ffffff;
+    color-scheme: dark;
+  }
+}
+
+:root[data-dark="true"] {
+  --strong: #ffffff;
+  color-scheme: dark;
+}
+
+/* ---------- Grubbling's own ---------- */
+
+:root {
+  --soft: color-mix(in srgb, var(--primary-text-color) 5%, var(--card-background-color));
+  --bar: color-mix(in srgb, var(--primary-text-color) 45%, var(--card-background-color));
+  --bar-soft: color-mix(in srgb, var(--primary-text-color) 20%, var(--card-background-color));
+  --accent: color-mix(in srgb, var(--primary-color) 78%, var(--strong));
+  --on-accent: var(--card-background-color);
+  --hold: color-mix(in srgb, var(--primary-color) 24%, var(--card-background-color));
+  --hot: color-mix(in srgb, var(--warning-color) 20%, var(--card-background-color));
+  --cool: color-mix(in srgb, var(--success-color) 17%, var(--card-background-color));
+  --radius: 12px;
+  --radius-small: 8px;
+  /* For the logo and the Home headline only. Everything else is Roboto. */
+  --display: "Bricolage Grotesque", Roboto, Noto, sans-serif;
+}
+
+/* ---------- Fonts ---------- */
+
+/* The Roboto paths are absolute on purpose. Under ingress they reach Home Assistant's own font files. */
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/static/fonts/roboto/Roboto-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/static/fonts/roboto/Roboto-Medium.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/bricolage-grotesque-600.woff2") format("woff2");
+}

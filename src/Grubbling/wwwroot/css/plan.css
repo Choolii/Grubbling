@@ -1,0 +1,115 @@
+/* The plan card: its heading, the range switch and the two parts under the chart. The chart is in plan-chart.css, the
+   device lanes in plan-lanes.css and the list and details in plan-decided.css. */
+
+/* clip, not hidden, so the details can stay in sight while the long list is scrolled. */
+.card.plan-card {
+  overflow: clip;
+}
+
+.plan-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 24px 24px 12px;
+}
+
+.plan-title {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.plan-readout {
+  min-height: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-range {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+
+.range-button,
+.range-button.button:hover:not(:disabled) {
+  background: transparent;
+}
+
+.range-button.button[aria-pressed="true"] {
+  background: var(--card-background-color);
+  box-shadow: 0 0 0 1px var(--divider-color);
+}
+
+.plan-chart {
+  padding: 0 24px 16px;
+}
+
+.plan-again {
+  padding: 0 24px 16px;
+}
+
+.plan-again .notice {
+  margin-bottom: 0;
+}
+
+.plan-lower {
+  display: flex;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--divider-color);
+}
+
+.decided-list {
+  flex: 1 1 360px;
+  min-width: 0;
+  padding: 20px 12px;
+}
+
+.decided-detail {
+  box-sizing: border-box;
+  flex: 1.4 1 400px;
+  min-width: 0;
+  padding: 24px 28px;
+  background: var(--soft);
+}
+
+/* Under the header, which stays at the top of the screen. */
+.decided-detail-body {
+  position: sticky;
+  top: 72px;
+}
+
+@media (max-width: 800px) {
+  .decided-detail-body {
+    position: static;
+  }
+
+
+  .decided-detail {
+    order: -1;
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .plan-header {
+    padding: 16px 16px 12px;
+  }
+
+  .plan-chart,
+  .plan-again {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .decided-list {
+    padding: 16px 4px;
+  }
+
+  .decided-detail {
+    padding: 20px 16px;
+  }
+}

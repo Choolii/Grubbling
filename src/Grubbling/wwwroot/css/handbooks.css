@@ -1,0 +1,201 @@
+/* ---------- Handbooks ---------- */
+
+.handbook-list,
+.handbook-view,
+.handbook-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.handbook-list > .button,
+.handbook-form > .button {
+  align-self: flex-start;
+}
+
+.handbook-view > .back-link {
+  align-self: flex-start;
+  margin: 0;
+}
+
+/* The whole row is the link, with a chevron at the end. */
+.handbook-row {
+  position: relative;
+  display: block;
+  padding: 12px 36px 12px 14px;
+  border: 1px solid var(--divider-color);
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+}
+
+.handbook-row::after {
+  content: "›";
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  color: var(--secondary-text-color);
+  font-size: 22px;
+}
+
+.handbook-row .row-title {
+  font-weight: 500;
+}
+
+.handbook-row:hover {
+  background: var(--soft);
+}
+
+.handbook-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.handbook-name {
+  margin: 0;
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.handbook-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--soft);
+}
+
+.handbook-part-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 190px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+}
+
+.handbook-role {
+  color: color-mix(in srgb, var(--secondary-text-color) 85%, var(--strong));
+  font-size: 13px;
+}
+
+.handbook-part-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.handbook-part {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  align-items: baseline;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: var(--radius-small);
+  background: var(--card-background-color);
+  overflow-wrap: anywhere;
+}
+
+.handbook-part-state {
+  color: var(--secondary-text-color);
+  font-size: 13px;
+}
+
+.handbook-notes-title {
+  margin: 4px 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.handbook-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--divider-color);
+}
+
+.handbook-note-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.handbook-note-from {
+  color: var(--secondary-text-color);
+  font-size: 13px;
+}
+
+.handbook-note > .button,
+.handbook-form-part > .button {
+  min-width: 44px;
+  padding: 0 12px;
+}
+
+.handbook-add,
+.handbook-form-part {
+  display: flex;
+  gap: 8px;
+}
+
+.handbook-add {
+  margin-top: 12px;
+}
+
+.handbook-add .field,
+.handbook-form-part input.field {
+  flex: 1;
+  min-width: 0;
+}
+
+.handbook-form-part select.field {
+  flex: 0 0 220px;
+  width: 220px;
+}
+
+.handbook-form-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.handbook-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .handbook-part-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  /* The name on one line, what it does and the remove button on the next, and a line between two parts. */
+  .handbook-form-part {
+    flex-wrap: wrap;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--divider-color);
+  }
+
+  .handbook-form-part input.field {
+    flex-basis: 100%;
+  }
+
+  .handbook-form-part select.field {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+}

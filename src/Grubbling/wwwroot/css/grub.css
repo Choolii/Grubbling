@@ -1,0 +1,20 @@
+/* The grubbling characters (js/grub.js). The drawing carries its own colours, so only its box and movement are here. */
+
+.grub {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+/* A gentle float, for an agent that is at work right now. */
+@media (prefers-reduced-motion: no-preference) {
+  .grub-busy {
+    animation: grub-float 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes grub-float {
+  50% {
+    transform: translateY(-4px);
+  }
+}

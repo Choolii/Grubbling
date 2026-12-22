@@ -1,0 +1,340 @@
+/* The Timeline tab: the day header, the filters, and one node per event. Shared parts live in app.css. */
+
+/* ---------- Day header ---------- */
+
+.timeline-header {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.timeline-day-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+}
+
+.timeline-day {
+  min-width: 9em;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.timeline-copy {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* The copy field is only used to copy on pages without the clipboard API. It stays off screen. */
+.timeline-copy-field {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+}
+
+/* ---------- Filters ---------- */
+
+.timeline-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.timeline-chip {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--divider-color);
+  border-radius: 9999px;
+  background: none;
+  color: var(--secondary-text-color);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.timeline-chip[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--hold);
+  color: var(--primary-text-color);
+}
+
+.timeline-device {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.timeline-device .field {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.timeline-link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  text-decoration: none;
+}
+
+/* ---------- The list ---------- */
+
+.timeline-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Time, symbol and text. The line behind the symbols is drawn by each event. */
+.tl-event {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px 24px minmax(0, 1fr);
+  gap: 0 10px;
+  padding-bottom: 16px;
+}
+
+.tl-event::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 69px;
+  width: 2px;
+  background: var(--divider-color);
+}
+
+.tl-event:last-child::before {
+  bottom: 50%;
+}
+
+.tl-time {
+  padding-top: 2px;
+  color: var(--secondary-text-color);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.tl-dot {
+  position: relative;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: var(--card-background-color);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.tl-type-decision { color: var(--accent); }
+.tl-type-action { color: var(--success-color); }
+.tl-type-rule { color: var(--info-color); }
+.tl-type-check { color: var(--state-icon-color); }
+.tl-type-manual { color: var(--accent-color); }
+.tl-type-price { color: var(--warning-color); }
+.tl-type-device { color: var(--info-color); }
+.tl-type-problem { color: var(--error-color); }
+.tl-type-review { color: var(--primary-text-color); }
+.tl-type-info { color: var(--info-color); }
+
+.tl-content {
+  min-width: 0;
+  padding-top: 2px;
+}
+
+/* The title and the reason. Only a node with details is a button, and it looks like plain text. */
+.tl-toggle {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tl-text,
+.tl-title,
+.tl-why {
+  display: block;
+}
+
+.tl-title {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.tl-why {
+  margin-top: 2px;
+  color: var(--secondary-text-color);
+  overflow-wrap: anywhere;
+}
+
+.tl-tint-good .tl-why {
+  color: color-mix(in srgb, var(--success-color) 65%, var(--strong));
+}
+
+.tl-tint-bad .tl-why {
+  color: color-mix(in srgb, var(--error-color) 75%, var(--strong));
+}
+
+/* An agent's note or finished run is in the info colour, so it reads apart from the home's own lines. */
+.tl-tint-info .tl-why {
+  color: color-mix(in srgb, var(--info-color) 65%, var(--strong));
+}
+
+/* A node that opens says so with a small arrow after its title. */
+.tl-toggle .tl-title::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 10px;
+  border-right: 2px solid var(--secondary-text-color);
+  border-bottom: 2px solid var(--secondary-text-color);
+  transform: translateY(-3px) rotate(45deg);
+}
+
+.tl-toggle[aria-expanded="true"] .tl-title::after {
+  transform: translateY(0) rotate(225deg);
+}
+
+/* ---------- Price strip ---------- */
+
+.tl-strip-wrap {
+  margin-top: 8px;
+}
+
+.tl-strip {
+  display: block;
+  width: 100%;
+  height: 40px;
+}
+
+.tl-strip-price {
+  fill: var(--bar);
+}
+
+.tl-strip-chosen {
+  fill: var(--primary-color);
+  fill-opacity: 0.4;
+}
+
+/* The line keeps its width however much the strip is stretched. */
+.tl-strip-now {
+  stroke: var(--primary-text-color);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The clock labels sit under the bars, each at its own place on the same axis. */
+.tl-strip-hours {
+  position: relative;
+  height: 18px;
+  color: var(--secondary-text-color);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-strip-hours span {
+  position: absolute;
+  top: 2px;
+}
+
+.tl-strip-caption {
+  margin-top: 2px;
+  color: var(--secondary-text-color);
+  font-size: 12px;
+}
+
+/* ---------- Details ---------- */
+
+.tl-details {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+.tl-details[hidden] {
+  display: none;
+}
+
+.tl-label {
+  color: var(--secondary-text-color);
+}
+
+.tl-value {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Narrow screens: the details stack, one pair under the other. */
+@media (max-width: 420px) {
+  .tl-event {
+    grid-template-columns: 40px 24px minmax(0, 1fr);
+  }
+
+  .tl-event::before {
+    left: 61px;
+  }
+
+  .tl-details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .tl-label {
+    margin-top: 6px;
+  }
+}
+
+/* Phones: the filters are one line that scrolls sideways, so the events start near the top. */
+@media (max-width: 600px) {
+  .timeline-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    /* Room for the focus outline, which the scrolling box would cut off. */
+    padding: 4px;
+    margin: 0 -4px 8px;
+  }
+
+  .timeline-chip,
+  .tl-toggle {
+    min-height: 44px;
+  }
+
+  .timeline-day-nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .timeline-device .field {
+    flex: 1;
+  }
+}

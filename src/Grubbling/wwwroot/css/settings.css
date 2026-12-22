@@ -1,0 +1,187 @@
+/* Settings view and the "Draft with" choice. Shared parts, such as rows, chips, buttons and fields, live in app.css and
+   controls.css. */
+
+/* One column of a width that reads well. */
+#view-settings {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+#view-settings .card-header {
+  align-items: center;
+}
+
+/* ---------- Settings index and the link back ---------- */
+
+#settings-list {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+/* One row per page: the title with its one-line status, and a chevron. The whole row is the link. */
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 0;
+  color: var(--primary-text-color);
+  text-decoration: none;
+}
+
+.settings-row + .settings-row {
+  border-top: 1px solid var(--divider-color);
+}
+
+.settings-row-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.settings-title {
+  font-weight: 500;
+}
+
+.settings-status {
+  color: var(--secondary-text-color);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.settings-chevron {
+  flex: none;
+  color: var(--secondary-text-color);
+  font-size: 22px;
+}
+
+.settings-row:hover .settings-title {
+  color: var(--accent);
+}
+
+/* The "‹ Settings" link at the top of each page. */
+.back-link {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: var(--accent);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+/* ---------- Form ---------- */
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 16px;
+}
+
+.form-label {
+  font-weight: 500;
+}
+
+.form-help,
+.form-note {
+  color: var(--secondary-text-color);
+  font-size: 13px;
+}
+
+/* Starts a new part of a long page. */
+.form-section {
+  margin: 24px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--divider-color);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 16px;
+  cursor: pointer;
+}
+
+.check-row input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.card-body form .actions {
+  margin-top: 16px;
+}
+
+/* A dangerous action is quiet, and stands apart from the others. */
+#view-settings .button-danger {
+  margin-left: auto;
+  background: none;
+}
+
+#view-settings .button-danger:hover:not(:disabled) {
+  background: var(--soft);
+}
+
+/* ---------- Draft with ---------- */
+
+.draft-with {
+  margin-bottom: 12px;
+}
+
+.draft-with .form-field {
+  margin-top: 0;
+}
+
+/* ---------- Electricity price ---------- */
+
+.price-current {
+  margin: 0 0 4px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* The preview of a learned recipe. Nothing is saved until Use this is pressed. */
+.price-preview {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: var(--radius-small);
+  background: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+.price-preview-text {
+  margin: 0 0 4px;
+  font-weight: 500;
+}
+
+/* With a preview on screen, Use this is the one thing to do. */
+form:has(.price-preview) .price-learn {
+  background: var(--soft);
+  color: var(--primary-text-color);
+}
+
+.price-result {
+  margin-top: 8px;
+}
+
+/* ---------- About ---------- */
+
+#about-body .timeline-link {
+  margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+  #view-settings .button {
+    min-height: 44px;
+  }
+}
+
+/* Room above each new part of a page, after the buttons of the one before it. */
+#view-settings .card-body > .section-label {
+  margin-top: 24px;
+}

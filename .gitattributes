@@ -1,0 +1,3 @@
+# Store and check out text as LF on every machine. A raw C# string keeps the line endings of its file, so a Windows
+# checkout with CRLF made the Troubleshooter's mission longer than the limit.
+* text=auto eol=lf

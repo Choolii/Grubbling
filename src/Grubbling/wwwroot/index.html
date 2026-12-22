@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>Grubbling</title>
+  <link rel="icon" href="img/grubbling.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/controls.css">
+  <link rel="stylesheet" href="css/grub.css">
+  <link rel="stylesheet" href="css/today.css">
+  <link rel="stylesheet" href="css/hero.css">
+  <link rel="stylesheet" href="css/crew.css">
+  <link rel="stylesheet" href="css/plan.css">
+  <link rel="stylesheet" href="css/plan-chart.css">
+  <link rel="stylesheet" href="css/plan-lanes.css">
+  <link rel="stylesheet" href="css/plan-decided.css">
+  <link rel="stylesheet" href="css/timeline.css">
+  <link rel="stylesheet" href="css/instructions.css">
+  <link rel="stylesheet" href="css/history.css">
+  <link rel="stylesheet" href="css/settings.css">
+  <link rel="stylesheet" href="css/settings-lists.css">
+  <link rel="stylesheet" href="css/inventory.css">
+  <link rel="stylesheet" href="css/agent-crew.css">
+  <link rel="stylesheet" href="css/agent-form.css">
+  <link rel="stylesheet" href="css/agents.css">
+  <link rel="stylesheet" href="css/economy.css">
+  <link rel="stylesheet" href="css/messages.css">
+  <link rel="stylesheet" href="css/message-thread.css">
+  <link rel="stylesheet" href="css/handbooks.css">
+  <link rel="stylesheet" href="css/storage.css">
+  <link rel="stylesheet" href="css/storage-table.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span id="brand-mark"></span>
+      <h1 class="brand-name">Grubbling</h1>
+    </div>
+    <nav class="tabs">
+      <a class="tab" href="#home" data-view="home">Home</a>
+      <a class="tab" href="#agents" data-view="agents">Agents</a>
+      <a class="tab" href="#messages" data-view="messages">Messages</a>
+      <a class="tab" href="#instructions" data-view="instructions">Instructions</a>
+      <a class="tab" href="#history" data-view="history">History</a>
+      <a class="tab" href="#economy" data-view="economy">Economy</a>
+      <a class="tab" href="#storage" data-view="storage">Storage</a>
+      <a class="tab" href="#settings" data-view="settings">Settings</a>
+    </nav>
+  </header>
+
+  <main class="page">
+
+    <section id="view-home" class="view" hidden>
+      <div id="status-line" class="status-line"></div>
+
+      <div class="hero">
+        <div id="hero-words" class="hero-words"></div>
+        <form id="wish-form" class="wish">
+          <label class="wish-label" for="wish-text">Tell the crew what you want</label>
+          <div class="wish-box">
+            <input id="wish-text" class="wish-text" type="text" autocomplete="off" placeholder="Warm the cabin on Saturday">
+            <button class="button button-filled" type="submit">Send</button>
+          </div>
+          <p class="wish-note">Nothing runs until you have said yes.</p>
+        </form>
+      </div>
+
+      <section id="home-crew" class="home-crew" aria-label="The crew" hidden>
+        <ul id="home-crew-list" class="home-crew-list"></ul>
+      </section>
+
+      <div class="cards">
+        <section id="attention-card" class="card card-wide attention-card" hidden>
+          <div class="card-header"><h2 class="card-title">Needs attention</h2></div>
+          <div id="attention-body" class="card-body"></div>
+        </section>
+
+        <section id="inventory-card" class="card card-wide inventory-card" hidden>
+          <div class="card-body">
+            <p class="inventory-card-text"><strong>Get to know your home.</strong> Grubbling can go through your devices and ask about the ones it does not understand.</p>
+            <div class="inventory-card-actions">
+              <a class="button button-filled" href="#settings/inventory">Go through my devices</a>
+              <button id="inventory-card-hide" class="button inventory-card-hide" type="button" aria-label="Hide this">×</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card card-wide plan-card">
+          <div class="plan-header">
+            <div class="plan-heading-words">
+              <h2 class="plan-title">The plan</h2>
+              <p id="plan-readout" class="plan-readout muted" aria-live="polite"></p>
+            </div>
+            <div id="plan-range" class="plan-range" role="group" aria-label="How far ahead" hidden></div>
+          </div>
+          <div id="price-body" class="plan-chart"><p class="muted">Loading…</p></div>
+          <div id="plan-again-slot" class="plan-again" hidden></div>
+          <div class="plan-lower">
+            <div id="decided-list" class="decided-list"><p class="muted">Loading…</p></div>
+            <div id="decided-detail" class="decided-detail" hidden><div id="decided-detail-body" class="decided-detail-body"></div></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="home-grid">
+        <section id="suggestions-card" class="card" hidden>
+          <div class="card-header"><h2 class="card-title">From your agents</h2></div>
+          <div id="suggestions-body" class="card-body"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header"><h2 class="card-title">Goals</h2></div>
+          <div id="goals-body" class="card-body"><p class="muted">Loading…</p></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header"><h2 class="card-title">Yesterday</h2></div>
+          <div id="yesterday-body" class="card-body"><p class="muted">Loading…</p></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header"><h2 class="card-title">Days ahead</h2></div>
+          <div id="days-ahead-body" class="card-body"><p class="muted">Loading…</p></div>
+        </section>
+      </div>
+
+      <div class="home-footer">
+        <a href="#history/timeline">See everything that happened</a>
+      </div>
+    </section>
+
+    <section id="view-agents" class="view" hidden>
+      <div id="agents-view"></div>
+    </section>
+
+    <section id="view-messages" class="view" hidden>
+      <div id="messages-layout" class="messages-layout" data-pane="list">
+        <div id="messages-list" class="messages-list"></div>
+        <div id="messages-main" class="messages-main"></div>
+      </div>
+    </section>
+
+    <section id="view-instructions" class="view" hidden>
+      <div id="instruction-bar" class="filter-row">
+        <nav id="instruction-filters" class="sub-tabs" aria-label="Which instructions"></nav>
+        <button id="new-button" class="button button-filled" type="button" aria-expanded="false" aria-controls="new-box">New</button>
+      </div>
+
+      <div id="new-box" class="cards" hidden>
+        <section class="card card-wide new-card">
+          <div class="new-heading">
+            <span id="new-mark"></span>
+            <div>
+              <h2 class="card-title"><label for="new-text">Tell the crew what you want</label></h2>
+              <p class="muted">Nothing runs until you have said yes.</p>
+            </div>
+          </div>
+          <form id="new-form" class="card-body">
+            <textarea id="new-text" class="field" rows="4"
+              placeholder="Keep the water hot for showers at 06:30 and 18:00, as cheaply as possible."></textarea>
+            <div id="draft-with-row" class="draft-with" hidden>
+              <label class="form-field">
+                <span class="form-label">Draft with</span>
+                <select id="draft-with" class="field"></select>
+              </label>
+            </div>
+            <div class="actions">
+              <button id="send-button" class="button button-filled" type="submit">Send</button>
+            </div>
+            <div id="new-feedback"></div>
+          </form>
+        </section>
+      </div>
+
+      <div id="instruction-list" class="cards"></div>
+      <div id="instruction-page" class="cards" hidden></div>
+    </section>
+
+    <section id="view-history" class="view" hidden>
+      <nav id="history-tabs" class="sub-tabs" aria-label="History"></nav>
+
+      <div id="history-timeline" class="cards" hidden>
+        <section class="card card-wide">
+          <div class="card-header timeline-header">
+            <div class="timeline-day-nav">
+              <button id="timeline-prev" class="button icon-button" type="button" aria-label="The day before"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+              <h2 id="timeline-day" class="timeline-day"></h2>
+              <button id="timeline-next" class="button icon-button" type="button" aria-label="The day after"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+            </div>
+            <span id="timeline-score"></span>
+            <div class="timeline-copy">
+              <button id="timeline-copy" class="button" type="button">Copy as text</button>
+              <span id="timeline-copy-status" class="muted"></span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="timeline-filters" class="timeline-filters"></div>
+            <label class="timeline-device">
+              <span class="muted">Device</span>
+              <select id="timeline-device" class="field"></select>
+            </label>
+            <div id="timeline-body"><p class="muted">Loading…</p></div>
+          </div>
+        </section>
+      </div>
+
+      <div id="history-reviews" class="cards" hidden>
+        <section class="card card-wide">
+          <div class="card-header review-heading"><span id="reviews-mark"></span><h2 class="card-title">Reviews</h2></div>
+          <div id="reviews-body" class="card-body"><p class="muted">Loading…</p></div>
+        </section>
+      </div>
+
+      <div id="history-activity" class="cards" hidden>
+        <section class="card card-wide">
+          <div class="card-header"><h2 class="card-title">Activity</h2></div>
+          <div id="activity-body" class="card-body"><p class="muted">Loading…</p></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-economy" class="view" hidden>
+      <div class="cards">
+        <section class="card card-wide">
+          <div class="card-header economy-header">
+            <h2 class="card-title">Economy</h2>
+            <label class="economy-period">
+              <span class="muted">Period</span>
+              <select id="economy-period" class="field">
+                <option value="7">Last 7 days</option>
+                <option value="30" selected>Last 30 days</option>
+                <option value="90">Last 90 days</option>
+                <option value="365">Last 365 days</option>
+              </select>
+            </label>
+          </div>
+          <div id="economy-summary" class="card-body"><p class="muted">Loading…</p></div>
+        </section>
+
+        <section class="card card-wide">
+          <div class="card-header"><h2 id="economy-days-title" class="card-title">AI calls per day</h2></div>
+          <div id="economy-days" class="card-body"><p class="muted">Loading…</p></div>
+        </section>
+
+        <section class="card card-wide">
+          <div class="card-header"><h2 class="card-title">By job</h2></div>
+          <div id="economy-jobs" class="card-body"><p class="muted">Loading…</p></div>
+        </section>
+
+        <section class="card card-wide">
+          <div class="card-header"><h2 class="card-title">By model</h2></div>
+          <div id="economy-models" class="card-body"><p class="muted">Loading…</p></div>
+        </section>
+
+        <section class="card card-wide">
+          <div class="card-header"><h2 class="card-title">By agent</h2></div>
+          <div id="economy-agents" class="card-body"><p class="muted">Loading…</p></div>
+        </section>
+
+        <section class="card card-wide">
+          <div class="card-header"><h2 class="card-title">Adjusted devices</h2></div>
+          <div id="economy-adjustments" class="card-body"><p class="muted">Loading…</p></div>
+        </section>
+
+        <section class="card card-wide">
+          <div class="card-header"><h2 class="card-title">Goals</h2></div>
+          <div id="economy-goals" class="card-body"><p class="muted">Loading…</p></div>
+          <div class="card-body">
+            <p class="muted">Timing is what the energy cost against the same energy at each day's average price. It shows how well the use was timed, not what Grubbling saved: nobody knows what the device would have used without it. Savings for goals are only shown when the device's power is known.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-storage" class="view" hidden>
+      <h2 class="page-title storage-title">Storage</h2>
+      <div id="storage-table" class="storage-page"><p class="muted">Loading…</p></div>
+    </section>
+
+    <section id="view-settings" class="view" hidden>
+      <div id="settings-index" class="cards">
+        <h2 class="page-title card-wide">Settings</h2>
+        <section class="card card-wide">
+          <div id="settings-list" class="card-body"><p class="muted">Loading…</p></div>
+        </section>
+      </div>
+
+      <section id="settings-price" class="settings-page" hidden>
+        <a class="back-link" href="#settings">‹ Settings</a>
+        <div class="cards">
+          <section class="card card-wide">
+            <div class="card-header"><h2 class="card-title">Electricity price</h2></div>
+            <div id="price-settings-body" class="card-body"><p class="muted">Loading…</p></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="settings-devices" class="settings-page" hidden>
+        <a class="back-link" href="#settings">‹ Settings</a>
+        <div class="cards">
+          <section class="card card-wide">
+            <div class="card-header"><h2 class="card-title">Devices</h2></div>
+            <div id="device-body" class="card-body"><p class="muted">Loading…</p></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="settings-ai" class="settings-page" hidden>
+        <a class="back-link" href="#settings">‹ Settings</a>
+        <div id="provider-form-slot" class="cards"></div>
+
+        <div class="cards">
+          <section class="card card-wide">
+            <div class="card-header">
+              <h2 class="card-title">AI providers</h2>
+              <button id="add-provider" class="button button-filled" type="button">Add provider</button>
+            </div>
+            <div id="provider-body" class="card-body"><p class="muted">Loading…</p></div>
+          </section>
+        </div>
+
+        <div class="cards">
+          <section class="card card-wide">
+            <div class="card-header"><h2 class="card-title">Which AI does what</h2></div>
+            <div class="card-body">
+              <p class="muted">The built-in agents (drafting, the day plan, the review, …) pick their model under <a class="agent-link" href="#agents">Agents</a>.</p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="settings-inventory" class="settings-page" hidden>
+        <a class="back-link" href="#settings">‹ Settings</a>
+        <div class="cards">
+          <section class="card card-wide">
+            <div class="card-header"><h2 class="card-title">Get to know the home</h2></div>
+            <div id="inventory-body" class="card-body"><p class="muted">Loading…</p></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="settings-handbooks" class="settings-page" hidden>
+        <a class="back-link" href="#settings">‹ Settings</a>
+        <div class="cards">
+          <section class="card card-wide">
+            <div class="card-header"><h2 class="card-title">Handbooks</h2></div>
+            <div id="handbooks-body" class="card-body"><p class="muted">Loading…</p></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="settings-mcp" class="settings-page" hidden>
+        <a class="back-link" href="#settings">‹ Settings</a>
+        <div class="cards">
+          <section class="card card-wide">
+            <div class="card-header"><h2 class="card-title">MCP access</h2></div>
+            <div id="mcp-settings-body" class="card-body"><p class="muted">Loading…</p></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="settings-about" class="settings-page" hidden>
+        <a class="back-link" href="#settings">‹ Settings</a>
+        <div class="cards">
+          <section class="card card-wide">
+            <div class="card-header"><h2 class="card-title">About and safety</h2></div>
+            <div id="about-body" class="card-body"><p class="muted">Loading…</p></div>
+          </section>
+        </div>
+      </section>
+    </section>
+
+  </main>
+</body>
+</html>

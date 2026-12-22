@@ -1,0 +1,314 @@
+/* The base of every page: text, the header and its tabs, the page, the cards and the rows. Colours come from
+   css/tokens.css. Buttons, fields, chips and notices are in css/controls.css. */
+
+/* ---------- Base ---------- */
+
+body {
+  margin: 0;
+  background: var(--primary-background-color);
+  color: var(--primary-text-color);
+  font-family: Roboto, Noto, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.muted {
+  color: var(--secondary-text-color);
+}
+
+/* ---------- Header: the brand and the tabs ---------- */
+
+.app-header {
+  position: sticky;
+  top: 0;
+  /* Above anything the cards lift, such as the timeline dots, so nothing scrolls over the tabs. */
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  /* Lines the brand up with the page below, which is at most 1200px wide. */
+  padding: 0 max(16px, calc((100% - 1200px) / 2 + 16px));
+  background: var(--app-header-background-color);
+  border-bottom: 1px solid var(--divider-color);
+}
+
+.brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-name {
+  color: var(--app-header-text-color);
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* One line that scrolls sideways when the tabs do not fit. position: relative lets app.js find the current tab in it. */
+.tabs {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.tab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  height: 48px;
+  padding: 0 12px;
+  border-bottom: 3px solid transparent;
+  color: var(--secondary-text-color);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+/* Inside the row, so the sideways scrolling does not cut the outline off. */
+.tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.tab[aria-current="page"] {
+  border-bottom-color: var(--primary-color);
+  color: var(--app-header-text-color);
+  font-weight: 500;
+}
+
+/* The count on a main tab, such as "Instructions ·1". It is muted, so it asks for attention without a red dot. */
+.tab-count {
+  margin-left: 4px;
+  color: var(--secondary-text-color);
+  font-size: 12px;
+}
+
+/* The brand and the tabs do not fit on one line, so the tabs take a row of their own. */
+@media (max-width: 1000px) {
+  .app-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0 8px;
+  }
+
+  .brand {
+    height: 48px;
+    padding: 0 8px;
+  }
+}
+
+/* ---------- Sub-view row, under a main tab ---------- */
+
+/* Plain text items. The row scrolls sideways on a narrow phone and never wraps to a second line. */
+.sub-tabs {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.sub-tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-small);
+  color: var(--secondary-text-color);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.sub-tab:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The chosen item sits on the same surface as the cards, and reads in the primary text colour. */
+.sub-tab[aria-current="page"] {
+  background: var(--card-background-color);
+  color: var(--primary-text-color);
+  font-weight: 500;
+}
+
+/* ---------- Page and cards ---------- */
+
+.page {
+  box-sizing: border-box;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.page-title {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+/* Lists that are not cards, such as "No instructions yet.", span the whole grid row. */
+.cards > .muted {
+  grid-column: 1 / -1;
+}
+
+.card {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--card-background-color);
+  border: 1px solid var(--divider-color);
+  border-radius: var(--radius);
+}
+
+.card-wide {
+  grid-column: 1 / -1;
+}
+
+/* The chips wrap under the title on a narrow card, so none is cut off at the corner. */
+.card-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 20px 24px 12px;
+}
+
+.card-header .chip {
+  flex-shrink: 0;
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.card-body {
+  padding: 0 24px 20px;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 600px) {
+  .sub-tab {
+    min-height: 44px;
+  }
+
+  .card-header {
+    padding: 16px 16px 12px;
+  }
+
+  .card-body {
+    padding: 0 16px 16px;
+  }
+}
+
+/* ---------- Rows (settings-style lists) ---------- */
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  padding: 8px 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--divider-color);
+}
+
+.row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-title {
+  overflow-wrap: anywhere;
+}
+
+.row-secondary {
+  margin-top: 2px;
+  color: var(--secondary-text-color);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* A long text in a narrow card keeps the full width, and its buttons go under it. */
+.row-stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.row-stacked .suggestion-actions {
+  justify-content: flex-start;
+}
+
+.row-side {
+  color: var(--secondary-text-color);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* ---------- Goals ---------- */
+
+.goal + .goal {
+  margin-top: 16px;
+}
+
+.goal-title {
+  font-size: 16px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* The newest check of a goal, under its plan. The mark is green when the goal was ready on time, red when it was not. */
+.check-line {
+  margin-top: 6px;
+  color: var(--secondary-text-color);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.check-met {
+  color: var(--success-color);
+}
+
+.check-missed {
+  color: var(--error-color);
+}

@@ -1,0 +1,279 @@
+/* ---------- Storage page ---------- */
+
+.storage-title {
+  margin-bottom: 16px;
+}
+
+.storage-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+/* The buttons under the entity table stick to the screen, which a card that clips its content would stop. */
+.storage-page .card {
+  overflow: visible;
+}
+
+.storage-page .card-body {
+  padding-top: 20px;
+}
+
+.storage-heading {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* ---------- Figures and trend ---------- */
+
+.storage-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.storage-figure {
+  padding: 12px;
+  border-radius: var(--radius-small);
+  background: var(--soft);
+  font-size: 13px;
+}
+
+.storage-figure .muted {
+  color: color-mix(in srgb, var(--secondary-text-color) 85%, var(--strong));
+}
+
+.storage-figure-value {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.storage-meter,
+.storage-bar {
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 3px;
+  background-color: var(--bar-soft);
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-size: var(--share) 100%;
+  background-repeat: no-repeat;
+}
+
+.storage-trend {
+  margin: 8px 0;
+}
+
+.sparkline {
+  display: block;
+  width: 100%;
+  height: 72px;
+  margin-top: 8px;
+  overflow: visible;
+}
+
+.sparkline polygon {
+  fill: var(--soft);
+}
+
+.sparkline polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.storage-missing {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+
+/* ---------- Waiting for your answer ---------- */
+
+.storage-asker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.storage-asker .storage-heading {
+  margin: 0;
+}
+
+.storage-asking .row {
+  margin-top: 8px;
+  padding: 12px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: var(--hot);
+}
+
+.storage-asking .row-secondary {
+  color: var(--primary-text-color);
+}
+
+.storage-keeper {
+  margin-top: 12px;
+}
+
+/* ---------- What is saved ---------- */
+
+.storage-intro {
+  margin-bottom: 16px;
+}
+
+.storage-intro p {
+  margin: 0 0 6px;
+}
+
+.storage-choices {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0 0 16px;
+  font-size: 13px;
+}
+
+.storage-choices dt {
+  font-weight: 600;
+}
+
+.storage-choices dd {
+  margin: 0;
+}
+
+.storage-devices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.storage-devices > .button {
+  align-self: flex-start;
+}
+
+.storage-device {
+  border: 1px solid var(--divider-color);
+  border-radius: var(--radius);
+}
+
+/* The last column is the chevron, which says that the row opens. */
+.storage-device-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) 90px 12px;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 14px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.storage-device-row::-webkit-details-marker {
+  display: none;
+}
+
+.storage-device-row::after {
+  content: "›";
+  grid-column: 4;
+  grid-row: 1;
+  color: var(--secondary-text-color);
+  font-size: 22px;
+}
+
+.storage-device[open] > .storage-device-row::after {
+  transform: rotate(90deg);
+}
+
+.storage-name {
+  min-width: 0;
+}
+
+.storage-cost {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--secondary-text-color);
+}
+
+.storage-device-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 14px 8px;
+}
+
+.storage-entities {
+  padding: 0 14px 10px;
+}
+
+.storage-entity {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--divider-color);
+}
+
+.storage-entity-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.storage-exclude {
+  margin-top: 16px;
+}
+
+.storage-yaml {
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .storage-device-row {
+    grid-template-columns: minmax(0, 1fr) 12px;
+    gap: 4px 8px;
+  }
+
+  .storage-device-row > :not(:first-child) {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .storage-device-row::after {
+    grid-column: 2;
+  }
+
+  .storage-entity {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .storage-entity-actions {
+    justify-content: flex-start;
+  }
+
+  .storage-device-actions .button,
+  .storage-entity-actions .button {
+    flex: 1 1 0;
+    padding: 4px 8px;
+  }
+
+  .storage-choices {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .storage-choices dd {
+    margin-bottom: 8px;
+  }
+}
+
+@media (max-width: 600px) {
+  .storage-page .card-body {
+    padding-top: 16px;
+  }
+}

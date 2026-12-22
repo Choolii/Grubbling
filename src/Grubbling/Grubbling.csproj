@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>Grubbling</RootNamespace>
+
+    <!-- Home Assistant often runs on a machine with 1 GB of memory, shared with Home Assistant itself. The default
+         server garbage collector lets the heap grow large before it cleans up, and the Linux out-of-memory killer then
+         stops the add-on (exit code 137, seen on a test machine). The workstation collector keeps the heap small,
+         which is plenty for a service this light. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The executor's internal steps are tested directly, so the test project may see internal members. -->
+    <InternalsVisibleTo Include="Grubbling.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Compiled in, so the published add-on cannot lose the prompt. Rules/DraftPrompt.cs reads it by this name. -->
+    <EmbeddedResource Include="Rules\Prompts\DraftInstruction.md" LogicalName="Grubbling.DraftInstruction.md" />
+    <!-- The price learner reads its prompt by this name, the same way (see Prices/PriceRecipeLearner.cs). -->
+    <EmbeddedResource Include="Prices\Prompts\LearnPriceSensor.md" LogicalName="Grubbling.LearnPriceSensor.md" />
+    <!-- The daily review writer reads its prompt by this name (see Reviews/ReviewNoteWriter.cs). -->
+    <EmbeddedResource Include="Reviews\Prompts\DailyReview.md" LogicalName="Grubbling.DailyReview.md" />
+    <!-- The lessons writer reads its prompt by this name (see Reviews/AdjustmentLessonWriter.cs). -->
+    <EmbeddedResource Include="Reviews\Prompts\AdjustmentLessons.md" LogicalName="Grubbling.AdjustmentLessons.md" />
+    <!-- The day plan writer reads its prompt by this name (see DayPlans/DayPlanMaker.cs). -->
+    <EmbeddedResource Include="DayPlans\Prompts\DayPlan.md" LogicalName="Grubbling.DayPlan.md" />
+    <!-- The look at the coming days reads its prompt by this name (see Outlook/DaysAheadMaker.cs). -->
+    <EmbeddedResource Include="Outlook\Prompts\DaysAhead.md" LogicalName="Grubbling.DaysAhead.md" />
+    <!-- The inventory writer reads its prompt by this name (see Inventory/InventoryWriter.cs). -->
+    <EmbeddedResource Include="Inventory\Prompts\Inventory.md" LogicalName="Grubbling.Inventory.md" />
+    <!-- The agent runner reads its system prompt by this name (see Agents/AgentPrompt.cs). -->
+    <EmbeddedResource Include="Agents\Prompts\Agent.md" LogicalName="Grubbling.Agent.md" />
+    <!-- The paragraph about acting, added to the agents that have an act tool (see Agents/AgentPrompt.cs). -->
+    <EmbeddedResource Include="Agents\Prompts\AgentActs.md" LogicalName="Grubbling.AgentActs.md" />
+    <!-- The cron writer reads its prompt by this name (see Agents/Cron/CronSuggester.cs). -->
+    <EmbeddedResource Include="Agents\Prompts\Cron.md" LogicalName="Grubbling.Cron.md" />
+    <EmbeddedResource Include="Agents\Prompts\SelfReview.md" LogicalName="Grubbling.SelfReview.md" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Cronos" Version="0.13.0" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
+  </ItemGroup>
+
+</Project>

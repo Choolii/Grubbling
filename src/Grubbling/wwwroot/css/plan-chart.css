@@ -1,0 +1,209 @@
+/* The price chart: day headings, bars with the AI's stretches and gridlines behind them, hours, the line for now and the
+   legend. It scrolls sideways inside its own box. */
+
+.chart-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 4px;
+}
+
+/* clip, not hidden, so the names can stay in sight while the chart is scrolled. */
+.price-chart {
+  position: relative;
+  overflow: clip;
+}
+
+/* Room above each heading for the clock on the now line. */
+.chart-days {
+  position: relative;
+  height: 60px;
+}
+
+.chart-day {
+  position: absolute;
+  top: 20px;
+  bottom: 0;
+  box-sizing: border-box;
+  padding-left: 8px;
+  overflow: clip;
+  border-left: 1px solid var(--divider-color);
+  white-space: nowrap;
+}
+
+.chart-day-name {
+  position: sticky;
+  left: 0;
+  display: inline-block;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.chart-day-note {
+  overflow: hidden;
+  color: var(--secondary-text-color);
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+}
+
+.chart-plot {
+  position: relative;
+  height: 180px;
+  margin-top: 4px;
+  border-bottom: 1px solid var(--bar);
+  touch-action: pan-x pan-y;
+}
+
+.chart-plot:focus-visible {
+  outline-offset: -2px;
+}
+
+.chart-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.band-expensive {
+  background: var(--hot);
+}
+
+.band-cheap {
+  background: var(--cool);
+}
+
+/* No height of its own, or the label would push the line above its price. */
+.chart-grid {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 0;
+  border-top: 1px solid var(--divider-color);
+}
+
+/* Just above its line and over the bars. Sticky, so it stays in sight while the chart is scrolled sideways. */
+.chart-grid-label {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: inline-block;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--card-background-color);
+  color: var(--secondary-text-color);
+  font-size: 12px;
+  line-height: 15px;
+  vertical-align: top;
+  transform: translateY(-100%);
+}
+
+/* A little air between the bars. The margin is a share of a pixel, so quarter-hour bars do not vanish. */
+.chart-bar {
+  position: absolute;
+  box-sizing: border-box;
+  min-height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--bar);
+  box-shadow: inset -1px 0 0 var(--card-background-color);
+}
+
+.chart-bar.is-below {
+  border-radius: 0 0 2px 2px;
+}
+
+.chart-bar.is-forecast,
+.legend-forecast {
+  background: repeating-linear-gradient(135deg, var(--bar) 0 2px, var(--bar-soft) 2px 5px);
+}
+
+.chart-bar.is-past {
+  opacity: 0.45;
+}
+
+.chart-bar.is-picked {
+  background: var(--accent);
+}
+
+.chart-hours {
+  position: relative;
+  height: 24px;
+}
+
+.chart-hour {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  color: var(--secondary-text-color);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chart-hour:first-child {
+  transform: none;
+}
+
+.chart-now {
+  position: absolute;
+  top: 18px;
+  bottom: 0;
+  border-left: 2px solid var(--primary-text-color);
+  pointer-events: none;
+}
+
+.chart-now-clock {
+  position: absolute;
+  top: -18px;
+  left: -1px;
+  transform: translateX(-50%);
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--primary-text-color);
+  color: var(--card-background-color);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 12px;
+  color: var(--secondary-text-color);
+  font-size: 13px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  width: 16px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.legend-published {
+  background: var(--bar);
+}
+
+.legend-expensive {
+  border: 1px solid var(--divider-color);
+  background: var(--hot);
+}
+
+.legend-cheap {
+  border: 1px solid var(--divider-color);
+  background: var(--cool);
+}
+
+.legend-use {
+  background: var(--accent);
+}
+
+.legend-hold {
+  background: var(--hold);
+}

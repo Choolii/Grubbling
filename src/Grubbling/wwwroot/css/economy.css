@@ -1,0 +1,233 @@
+/* Economy view: the figures, the chart of the days and the tables. Shared parts, such as cards, live in app.css. */
+
+.economy-header {
+  align-items: center;
+  padding-bottom: 16px;
+}
+
+.economy-period {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.economy-period .field {
+  width: auto;
+}
+
+/* ---------- Figures ---------- */
+
+#economy-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 8px;
+}
+
+#economy-summary > .notice,
+#economy-summary > p {
+  grid-column: 1 / -1;
+}
+
+.economy-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: var(--radius-small);
+  background: var(--soft);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* Muted text on the soft tile would fall under the contrast that small text needs. */
+.economy-stat .muted {
+  color: color-mix(in srgb, var(--secondary-text-color) 85%, var(--strong));
+}
+
+.economy-value {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Net is the sum of the others, so it leads, on a row of its own where the row is narrow. */
+@media (max-width: 600px) {
+  .economy-stat:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.economy-value-words {
+  font-size: 15px;
+}
+
+/* ---------- The days ---------- */
+
+.economy-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.economy-readout strong {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.economy-peak {
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.economy-chart-scroll {
+  overflow-x: auto;
+}
+
+/* Columns grow to fill the card, and keep a width a finger can hit when the period is long. */
+.economy-chart {
+  display: flex;
+  gap: 2px;
+  min-width: min-content;
+}
+
+.economy-column {
+  display: flex;
+  flex: 1 0 24px;
+  flex-direction: column;
+  align-items: center;
+  max-width: 56px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--secondary-text-color);
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.economy-column:focus-visible {
+  outline-offset: -2px;
+}
+
+.economy-track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 140px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--divider-color);
+}
+
+/* A day with a tiny value still shows a sliver, as it did have calls. */
+.economy-bar {
+  width: 70%;
+  max-width: 24px;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--bar);
+}
+
+.economy-column-chosen {
+  color: var(--primary-text-color);
+  font-weight: 500;
+}
+
+.economy-column-chosen .economy-bar {
+  background: var(--accent);
+}
+
+.economy-month {
+  height: 16px;
+  white-space: nowrap;
+}
+
+.scroll-hint {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+/* ---------- Tables ---------- */
+
+.economy-table-wrap {
+  overflow-x: auto;
+}
+
+.economy-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.economy-table th,
+.economy-table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--divider-color);
+  text-align: left;
+}
+
+.economy-table th:first-child,
+.economy-table td:first-child {
+  padding-left: 0;
+  overflow-wrap: anywhere;
+}
+
+.economy-table th:not(:first-child),
+.economy-table td:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.economy-table th {
+  color: var(--secondary-text-color);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.economy-table-wrap + .muted {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+/* On a phone each row is a small list: the name, then each column's name with its value at the right. */
+@media (max-width: 600px) {
+  .economy-table,
+  .economy-table tbody,
+  .economy-table tr {
+    display: block;
+  }
+
+  .economy-table thead {
+    display: none;
+  }
+
+  .economy-table tr {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--divider-color);
+  }
+
+  .economy-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 2px 0;
+    border: 0;
+  }
+
+  .economy-table td:first-child {
+    font-weight: 600;
+  }
+
+  .economy-table td:not(:first-child)::before {
+    content: attr(data-label);
+    color: var(--secondary-text-color);
+    white-space: normal;
+    text-align: left;
+  }
+}

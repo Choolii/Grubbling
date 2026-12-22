@@ -1,0 +1,39 @@
+# Builds and tests every push and pull request, so a contributor sees at once whether a change keeps the tests green.
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The SDK version comes from global.json, the same one used locally.
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build
+        run: dotnet build Grubbling.slnx -c Release
+
+      - name: Test
+        run: dotnet test Grubbling.slnx -c Release --no-build
+
+      # The page has no build step, so a syntax check catches a script the browser could not read.
+      - name: Check the page scripts
+        run: for file in src/Grubbling/wwwroot/js/*.js; do node --check "$file"; done
+
+      - name: Test the page scripts
+        run: node --test "tests/page/*.test.mjs"
