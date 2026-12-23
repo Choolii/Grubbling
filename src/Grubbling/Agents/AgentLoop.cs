@@ -6,12 +6,15 @@ namespace Grubbling.Agents;
 
 // The conversation between an agent and the model. The model asks for tools, the tools answer, and this repeats until the
 // model writes its summary. It stops when the model asks for nothing, when the run has used its tool calls, or when the
-// run has taken RunLimit. A stop the model did not choose asks once more for the summary, with no tools, so a run always
+// run has used its time. A stop the model did not choose asks once more for the summary, with no tools, so a run always
 // ends with one. A failed call ends the run as a failed run, with the steps that were taken kept.
 public sealed class AgentLoop(LlmClient llm, AgentToolbox toolbox, TimeProvider timeProvider, ILogger<AgentLoop> logger)
 {
     // A slow model is cut short here. The summary is asked for at once, so the run ends in time.
     public static readonly TimeSpan RunLimit = TimeSpan.FromMinutes(2);
+
+    // A chat run gets longer. The user watches it, and can stop it.
+    public static readonly TimeSpan ChatRunLimit = TimeSpan.FromMinutes(10);
 
     // The most of a tool's answer the AI reads. A longer answer is cut and marked, so the AI knows it is not whole.
     public const int ToolAnswerLimit = 6000;
@@ -28,25 +31,28 @@ public sealed class AgentLoop(LlmClient llm, AgentToolbox toolbox, TimeProvider 
 
     public const string StopMessage = "Stop here and write your summary now.";
 
+    // Earlier is what the agent looked up before in the same chat. It is empty for every run that is not a chat run.
     public async Task<AgentOutcome> RunAsync(
         ResolvedModel model,
         string systemPrompt,
         AgentToolContext context,
         IReadOnlyList<ToolSpec> tools,
         RunTrail trail,
+        IReadOnlyList<ToolChatMessage> earlier,
+        TimeSpan runLimit,
         CancellationToken ct)
     {
-        var messages = new List<ToolChatMessage> { ToolChatMessage.User(StartMessage) };
+        List<ToolChatMessage> messages = [.. earlier, ToolChatMessage.User(StartMessage)];
         trail.Prompt = AgentFormat.Cut(systemPrompt, PromptLimit);
 
         // The limit also cuts a call that is still waiting for the model. The clock check in ConverseAsync only sees the
         // time between calls. The summary below is asked with the caller's token, so it is not cut by the limit.
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        limit.CancelAfter(RunLimit);
+        limit.CancelAfter(runLimit);
 
         try
         {
-            var finished = await ConverseAsync(model, systemPrompt, context, tools, trail, messages, limit.Token);
+            var finished = await ConverseAsync(model, systemPrompt, context, tools, trail, messages, runLimit, limit.Token);
             if (finished is not null)
             {
                 return finished;
@@ -74,9 +80,10 @@ public sealed class AgentLoop(LlmClient llm, AgentToolbox toolbox, TimeProvider 
         IReadOnlyList<ToolSpec> tools,
         RunTrail trail,
         List<ToolChatMessage> messages,
+        TimeSpan runLimit,
         CancellationToken limitToken)
     {
-        var deadline = timeProvider.GetUtcNow() + RunLimit;
+        var deadline = timeProvider.GetUtcNow() + runLimit;
 
         try
         {
@@ -115,7 +122,9 @@ public sealed class AgentLoop(LlmClient llm, AgentToolbox toolbox, TimeProvider 
         RunTrail trail,
         CancellationToken ct)
     {
-        var turn = await llm.CompleteWithToolsAsync(model, systemPrompt, messages, tools, ct);
+        Action<string>? onText = trail.Live is null ? null : trail.Live.AddText;
+        var turn = await llm.CompleteWithToolsAsync(model, systemPrompt, messages, tools, ct, onText);
+        trail.Live?.EndText(turn.Content);
         trail.AddUsage(turn.Usage);
         trail.AddReply(turn.Content, ReplyLimit);
         return turn;
@@ -145,7 +154,9 @@ public sealed class AgentLoop(LlmClient llm, AgentToolbox toolbox, TimeProvider 
     async Task<string> AnswerOneAsync(ToolCall call, AgentToolContext context, RunTrail trail, CancellationToken ct)
     {
         var started = Stopwatch.GetTimestamp();
+        trail.Live?.StartStep(call.Name, call.ArgumentsJson);
         var answer = await RunToolAsync(call, context, ct);
+        trail.Live?.EndStep();
         var elapsed = Stopwatch.GetElapsedTime(started);
 
         trail.Steps.Add(new AgentStep(

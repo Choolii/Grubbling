@@ -4,8 +4,8 @@ using Grubbling.Settings;
 
 namespace Grubbling.Agents;
 
-// Runs the agents that were queued, one at a time, in the background. A run may take two minutes, so it never runs
-// on the planner pass. Like the planner, it does nothing when the background loops are turned off (ExecutorEnabled),
+// Runs the agents that were queued, in the background. The scheduled and event runs go one at a time, and the chat runs go
+// one at a time beside them. A run may take minutes, so it never runs on the planner pass. Like the planner, it does nothing when the background loops are turned off (ExecutorEnabled),
 // and the tests run an agent by calling the runner directly.
 public sealed class AgentWorker(
     IServiceScopeFactory scopes,
@@ -20,11 +20,19 @@ public sealed class AgentWorker(
             return;
         }
 
+        await Task.WhenAll(
+            WorkAsync(queue.NextAsync, stoppingToken),
+            WorkAsync(queue.NextChatAsync, stoppingToken));
+    }
+
+    // Takes one run after another from one of the queue's two lines, until the app stops.
+    async Task WorkAsync(Func<CancellationToken, ValueTask<AgentQueueItem>> nextAsync, CancellationToken stoppingToken)
+    {
         try
         {
             while (true)
             {
-                var item = await queue.NextAsync(stoppingToken);
+                var item = await nextAsync(stoppingToken);
                 await SafeRun.RunAsync(() => RunOneAsync(item, stoppingToken), logger, LogLevel.Error, stoppingToken,
                     "The agent run for agent {AgentId} failed.", item.AgentId);
             }

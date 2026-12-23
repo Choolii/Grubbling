@@ -1,6 +1,7 @@
 // One message as a bubble. The user's messages are on the right, the agent's on the left. An agent's question has a label.
 import { element } from "./dom.js";
 import { formatWhen } from "./time.js";
+import { stepsNode } from "./message-steps.js";
 
 export function messageNode(message) {
   const row = element("div", `message message-${message.from}`);
@@ -10,13 +11,11 @@ export function messageNode(message) {
   }
 
   bubble.append(element("div", "bubble-text", message.text));
-  row.append(bubble, element("span", "message-time", formatWhen(new Date(message.timeUtc))));
-  return row;
-}
+  const steps = stepsNode(message.steps);
+  if (steps) {
+    bubble.append(steps);
+  }
 
-// Shown while the agent is working on an answer. It goes away when the run is over.
-export function thinkingNode(name) {
-  const row = element("div", "message message-agent");
-  row.append(element("div", "bubble bubble-thinking", `${name} is thinking…`));
+  row.append(bubble, element("span", "message-time", formatWhen(new Date(message.timeUtc))));
   return row;
 }

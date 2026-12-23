@@ -19,7 +19,7 @@ and the heat pump warms the house before the expensive hours and is lowered duri
 Grubbling runs every day in one home, with real devices. That is milestone M7 in [PRODUCT.md](PRODUCT.md). There is no
 release yet, and it has not been tried in many homes.
 
-**About the version number:** the add-on's version (such as 0.49.1) goes up with every build, so Home Assistant
+**About the version number:** the add-on's version (such as 0.50.0) goes up with every build, so Home Assistant
 notices an update. It is not a release. Releases will be tagged and listed in [CHANGELOG.md](CHANGELOG.md).
 
 **Still to come:** an install that is just a repository URL in Home Assistant (no building). Until then you build

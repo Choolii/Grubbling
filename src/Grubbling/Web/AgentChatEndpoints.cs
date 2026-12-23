@@ -168,11 +168,11 @@ public sealed record ChatLastMessage(string From, string Text, DateTimeOffset Ti
 public sealed record ConversationView(string AgentId, string Name, bool Busy, bool Main, List<MessageView> Messages, List<SuggestionView> Suggestions);
 
 // One message as the chat shows it.
-public sealed record MessageView(string Id, string From, string Text, DateTimeOffset TimeUtc, bool IsQuestion, string? RunId)
+public sealed record MessageView(string Id, string From, string Text, DateTimeOffset TimeUtc, bool IsQuestion, string? RunId, List<AgentMessageStep> Steps)
 {
     public static MessageView Of(AgentMessage message)
     {
-        return new MessageView(message.Id, message.From, message.Text, message.TimeUtc, message.IsQuestion, message.RunId);
+        return new MessageView(message.Id, message.From, message.Text, message.TimeUtc, message.IsQuestion, message.RunId, message.Steps);
     }
 }
 

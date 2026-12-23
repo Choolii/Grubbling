@@ -47,7 +47,7 @@ public static class MainAgent
                 GetAgentsTool.ToolName, AskAgentTool.ToolName,
                 SuggestMemoryTool.ToolName, SuggestHandbookTool.ToolName, SuggestInstructionTool.ToolName
             ],
-            MaxToolCalls = 30,
+            MaxToolCalls = 60,
             CreatedUtc = DateTimeOffset.UnixEpoch
         };
     }

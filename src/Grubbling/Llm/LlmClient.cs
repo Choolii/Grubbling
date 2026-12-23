@@ -9,7 +9,7 @@ namespace Grubbling.Llm;
 // /v1 address. That is why there is one client here and not one per provider. Each call names the model to use.
 // Every chat call is counted in the AI usage, failed or not, so the Economy tab can show what the AI cost.
 // The limit is null only in tests that do not need it.
-public sealed class LlmClient(HttpClient http, AiUsageStore usage, AiLimit? limit = null)
+public sealed partial class LlmClient(HttpClient http, AiUsageStore usage, AiLimit? limit = null)
 {
     // A provider's error page can be long. Keep enough to explain the failure, no more.
     const int MaxErrorBodyLength = 500;
@@ -60,16 +60,18 @@ public sealed class LlmClient(HttpClient http, AiUsageStore usage, AiLimit? limi
     // Sends the conversation with the tools the model may call. It returns what the model wrote and the calls it asked for.
     // The caller runs the tools and sends their answers back in the next call. The timeout and the errors are the same as
     // CompleteJsonAsync. A model that cannot call tools refuses the tools here, and that becomes ToolsNotSupportedException.
+    // When onText is given, the reply is streamed and onText gets each piece of text as the model writes it.
     public async Task<ToolTurn> CompleteWithToolsAsync(
         ResolvedModel model,
         string systemPrompt,
         IReadOnlyList<ToolChatMessage> messages,
         IReadOnlyList<ToolSpec> tools,
-        CancellationToken ct)
+        CancellationToken ct,
+        Action<string>? onText = null)
     {
         RequireModel(model);
 
-        var text = await CountedAsync(model, () => PostToolsAsync(model, systemPrompt, messages, tools, ct), ct);
+        var text = await CountedAsync(model, () => PostToolsAsync(model, systemPrompt, messages, tools, onText, ct), ct);
         return ReadTurn(text);
     }
 
@@ -79,20 +81,21 @@ public sealed class LlmClient(HttpClient http, AiUsageStore usage, AiLimit? limi
         string systemPrompt,
         IReadOnlyList<ToolChatMessage> messages,
         IReadOnlyList<ToolSpec> tools,
+        Action<string>? onText,
         CancellationToken ct)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(model.TimeoutSeconds));
 
         var body = BuildToolBody(model, systemPrompt, messages, tools);
-        var (status, text) = await PostAsync(model, body, timeout.Token);
+        var (status, text) = await PostToolBodyAsync(model, body, onText, timeout.Token);
         if (IsReasoningRejected(status, text))
         {
             // OpenAI refuses tools together with reasoning on this API, even at the model's default level, and asks for
             // "none". The agent then runs without that model's extra thinking. A 400 costs no tokens, so it is simply asked
             // again on every turn.
             body["reasoning_effort"] = "none";
-            (status, text) = await PostAsync(model, body, timeout.Token);
+            (status, text) = await PostToolBodyAsync(model, body, onText, timeout.Token);
         }
 
         if (IsToolsRejected(status, text))
@@ -106,6 +109,29 @@ public sealed class LlmClient(HttpClient http, AiUsageStore usage, AiLimit? limi
         }
 
         return text;
+    }
+
+    // Streams the reply when someone wants the text as it comes. A server that refuses to stream is asked for a whole reply.
+    async Task<(HttpStatusCode Status, string Body)> PostToolBodyAsync(
+        ResolvedModel model,
+        Dictionary<string, object?> body,
+        Action<string>? onText,
+        CancellationToken ct)
+    {
+        if (onText is null)
+        {
+            return await PostAsync(model, body, ct);
+        }
+
+        AskForStream(body);
+        var (status, text) = await PostStreamAsync(model, body, onText, ct);
+        if (!IsStreamRejected(status, text))
+        {
+            return (status, text);
+        }
+
+        AskForWholeReply(body);
+        return await PostAsync(model, body, ct);
     }
 
     // Runs one call and counts it. A call the caller cancelled is not counted: it was not the AI's doing. A timeout is,

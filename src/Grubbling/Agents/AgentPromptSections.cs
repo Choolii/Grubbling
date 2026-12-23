@@ -7,6 +7,9 @@ public static class AgentPromptSections
     // The newest messages of the chat that a chat run is shown. Older ones are left out, to keep the prompt short.
     public const int ConversationLimit = 20;
 
+    // A long reply is cut in the prompt, so an old answer does not crowd out the rest.
+    public const int ConversationTextLimit = 4000;
+
     // The newest suggestions the agent is told about. The ones still waiting for the user come first, because they are never left out.
     public const int SuggestionLimit = 10;
 
@@ -65,7 +68,7 @@ public static class AgentPromptSections
 
     public static string Conversation(IReadOnlyList<AgentMessage> messages, TimeZoneInfo zone)
     {
-        var lines = messages.Select(message => $"[{AgentFormat.Local(message.TimeUtc, zone)}] {message.From}: {message.Text}");
+        var lines = messages.Select(message => $"[{AgentFormat.Local(message.TimeUtc, zone)}] {message.From}: {AgentFormat.Cut(message.Text, ConversationTextLimit)}");
         return "Conversation with the user (newest last):\n" + string.Join("\n", lines);
     }
 }

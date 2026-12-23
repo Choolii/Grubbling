@@ -63,6 +63,9 @@ Two kinds of things come out of your text:
 - [x] **M6 — AI providers.** Several OpenAI-compatible providers set up in the UI, one default, a test button. Each instruction remembers which one drafted it.
 - [ ] **M7 — Live at home** for a few weeks, then release v0.1 alpha.
   Part of it: a new look on every page, phone and desktop.
+  Also part of it: the chat with Grubbling works like a good AI assistant, in three steps. First it works live: the steps
+  show as they happen, and the user can stop it. Then it can use the MCP tools. Last, it can make changes, each one
+  approved by the user in the chat. It never switches a device itself.
 
 **Current milestone: M7**
 

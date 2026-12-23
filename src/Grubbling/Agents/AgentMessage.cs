@@ -21,9 +21,15 @@ public sealed record AgentMessage
     // The run that wrote the message. Null for a message from the user.
     public string? RunId { get; init; }
 
+    // What the agent looked at before it answered, for the line under its reply. Empty for a message that used no tools.
+    public List<AgentMessageStep> Steps { get; init; } = [];
+
     // When the user has seen a message from the agent. Null while it is unread. A message from the user never has one.
     public DateTimeOffset? ReadUtc { get; init; }
 }
+
+// One tool the agent used for a reply. The arguments are cut short, and the run log has the rest.
+public sealed record AgentMessageStep(string Tool, string Arguments);
 
 // Who wrote a chat message.
 public static class AgentMessageFrom
@@ -37,6 +43,9 @@ public static class AgentMessageFrom
 public static class AgentMessageRules
 {
     public const int MaxLength = 2000;
+
+    // The longest reply that is kept. An agent may need more words than the user.
+    public const int MaxReplyLength = AgentRunner.ChatReplyLimit;
 
     // The messages kept for each agent. The oldest go when a newer one is saved.
     public const int KeptPerAgent = 200;

@@ -122,6 +122,40 @@
   font-style: italic;
 }
 
+/* What the agent does right now, line by line, and the folded steps under a reply. */
+.live-run {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.live-step {
+  color: var(--secondary-text-color);
+  font-size: 13px;
+}
+
+.live-step-now {
+  color: var(--accent);
+}
+
+.live-step-args::before {
+  content: " · ";
+}
+
+.reply-steps {
+  margin-top: 6px;
+  color: var(--secondary-text-color);
+  font-size: 13px;
+}
+
+.reply-steps summary {
+  cursor: pointer;
+}
+
+.reply-steps .live-step {
+  margin-top: 4px;
+}
+
 /* The label on an agent's question. The accent colour marks it apart from an ordinary answer. */
 .message-question {
   margin-bottom: 2px;

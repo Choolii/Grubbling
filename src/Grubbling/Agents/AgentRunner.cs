@@ -24,19 +24,23 @@ public sealed class AgentRunner(
     // The longest summary that is kept. A longer one is cut and marked.
     public const int SummaryLimit = 2000;
 
+    // The summary of a chat run is the reply the user reads, so it may be longer.
+    public const int ChatReplyLimit = 10000;
+
     const string ModelGoneMessage = "The agent's model is no longer one of the AI models. Pick another one for the agent.";
 
     const string NoZoneMessage = "Grubbling has not read the home's time zone yet. Try again in a minute.";
 
-    public async Task<AgentRun> RunAsync(Agent agent, string trigger, bool testRun, CancellationToken ct)
+    // Live is given for a chat run, so the page can follow it and the user can stop it. A stopped run is saved like any other.
+    public async Task<AgentRun> RunAsync(Agent agent, string trigger, bool testRun, CancellationToken ct, LiveRun? live = null)
     {
         var runId = Guid.NewGuid().ToString("N")[..8];
         var started = timeProvider.GetUtcNow();
-        var trail = new RunTrail();
+        var trail = new RunTrail { Live = live };
 
         // A look back only reads its runs and writes its notes, whatever tools and rights the agent has.
         var runAs = SelfReview.IsReview(trigger) ? SelfReview.ForReview(agent) : agent;
-        var outcome = await ExecuteAsync(runAs, runId, trigger, testRun, trail, ct);
+        var outcome = await ExecuteUntilStoppedAsync(runAs, runId, trigger, testRun, trail, ct);
 
         var run = new AgentRun
         {
@@ -52,7 +56,7 @@ public sealed class AgentRunner(
             Steps = trail.Steps,
             Prompt = trail.Prompt,
             Replies = trail.Replies,
-            Summary = AgentFormat.Cut(outcome.Summary, SummaryLimit),
+            Summary = AgentFormat.Cut(outcome.Summary, AgentChatRuns.IsChat(trigger) ? ChatReplyLimit : SummaryLimit),
             ModelId = trail.ModelId,
             ModelName = trail.ModelName,
             Usage = trail.Usage
@@ -73,6 +77,26 @@ public sealed class AgentRunner(
         }
 
         events.Publish(GrubblingEventKinds.AgentDone, agent.Name, agent.Id);
+    }
+
+    // Runs it, and ends it at once when the user presses Stop. A call that breaks because of the stop is a stop, not a failure.
+    async Task<AgentOutcome> ExecuteUntilStoppedAsync(Agent agent, string runId, string trigger, bool testRun, RunTrail trail, CancellationToken ct)
+    {
+        if (trail.Live is not { } live)
+        {
+            return await ExecuteAsync(agent, runId, trigger, testRun, trail, ct);
+        }
+
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct, live.StopToken);
+        try
+        {
+            var outcome = await ExecuteAsync(agent, runId, trigger, testRun, trail, stop.Token);
+            return live.StopAsked && outcome.Status == AgentRunStatus.Failed ? AgentOutcome.Stopped() : outcome;
+        }
+        catch (OperationCanceledException) when (live.StopAsked && !ct.IsCancellationRequested)
+        {
+            return AgentOutcome.Stopped();
+        }
     }
 
     // Each step that can fail is checked here, so the run always ends with an outcome. The steps are kept in the trail.
@@ -100,7 +124,10 @@ public sealed class AgentRunner(
             var context = new AgentToolContext(agent, zone, runId, testRun, areas);
             var prompt = await PromptAsync(agent, trigger, zone, ct);
 
-            return await loop.RunAsync(model, prompt, context, toolbox.SpecsFor(agent), trail, ct);
+            var earlier = await EarlierAsync(agent, trigger, zone, ct);
+            var limit = AgentChatRuns.IsChat(trigger) ? AgentLoop.ChatRunLimit : AgentLoop.RunLimit;
+
+            return await loop.RunAsync(model, prompt, context, toolbox.SpecsFor(agent), trail, earlier, limit, ct);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
@@ -124,6 +151,17 @@ public sealed class AgentRunner(
         var localNow = TimeZoneInfo.ConvertTime(timeProvider.GetUtcNow(), zone);
 
         return AgentPrompt.Build(agent, trigger, localNow, zone, memory, conversation, made, reviewed);
+    }
+
+    // What the agent looked up for the messages before this one. Only a chat run is given it.
+    async Task<List<ToolChatMessage>> EarlierAsync(Agent agent, string trigger, TimeZoneInfo zone, CancellationToken ct)
+    {
+        if (!AgentChatRuns.IsChat(trigger))
+        {
+            return [];
+        }
+
+        return EarlierLookups.Messages(await runs.ListAsync(agent.Id, ct), zone);
     }
 
     // The runs a look back reads. Null for every other run.

@@ -7,4 +7,9 @@ public sealed record AgentOutcome(string Status, string Summary, string? Problem
     {
         return new AgentOutcome(AgentRunStatus.Failed, string.Empty, problem);
     }
+
+    public static AgentOutcome Stopped()
+    {
+        return new AgentOutcome(AgentRunStatus.Stopped, string.Empty, "You stopped the run.");
+    }
 }

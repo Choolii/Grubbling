@@ -8,6 +8,9 @@ public sealed class RunTrail
 {
     public List<AgentStep> Steps { get; } = [];
 
+    // What the chat page follows while the run goes. Null for a run that nobody watches.
+    public LiveRun? Live { get; init; }
+
     public string? Prompt { get; set; }
 
     public List<AgentReply> Replies { get; } = [];

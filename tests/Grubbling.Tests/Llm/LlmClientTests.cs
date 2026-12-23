@@ -638,7 +638,7 @@ public sealed class LlmClientTests : IDisposable
         return new AiUsageStore(TestSettings.For(folder.Folder), TimeProvider.System);
     }
 
-    static ResolvedModel ModelFor(
+    internal static ResolvedModel ModelFor(
         string baseUrl = "http://llm.test/v1",
         string? apiKey = null,
         string model = "gpt-test",

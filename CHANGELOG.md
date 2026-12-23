@@ -5,6 +5,14 @@ release gets a tag and a section here.
 
 ## Not released yet
 
+### The chat works live (0.50.0)
+
+- While an agent answers you on the Messages tab, you see each step it takes and the text as it is written. A **Stop** button
+  ends it. The steps stay folded under the reply.
+- A chat starts at once, even while another agent is on a scheduled run.
+- An answer may take up to 10 minutes and 10,000 characters. Before, it was 2 minutes and 2,000 characters.
+- A follow-up question no longer starts from nothing: the agent remembers what it looked up for your last messages.
+
 ### Price lines at the right height (0.49.1)
 
 - The lines across the price chart on the Home tab were drawn too high, so prices looked lower than they are. The bars, the

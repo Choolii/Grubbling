@@ -8,6 +8,7 @@ public sealed class AgentChatRuns(
     AgentRunner runner,
     AgentQueue queue,
     AgentMessageStore messages,
+    LiveRuns lives,
     TimeProvider timeProvider)
 {
     // What a run that answers the chat says it was started by. The run log and the prompt show it.
@@ -15,6 +16,8 @@ public sealed class AgentChatRuns(
 
     // Shown in the chat when the run ends without an answer. The problem is added after it.
     const string CouldNotAnswer = "I could not answer: ";
+
+    const string StoppedReply = "Stopped.";
 
     const string NothingToAdd = "I have nothing to add.";
 
@@ -32,6 +35,7 @@ public sealed class AgentChatRuns(
             return false;
         }
 
+        lives.Open(agentId);
         queue.Enqueue(new AgentQueueItem(agentId, Trigger));
         return true;
     }
@@ -45,21 +49,35 @@ public sealed class AgentChatRuns(
     // Runs the chat run and posts its reply. Null when the agent was deleted, since then nothing answers.
     public async Task<AgentRun?> RunAsync(string agentId, CancellationToken ct)
     {
+        var live = lives.Open(agentId);
+        try
+        {
+            return await RunAsync(agentId, live, ct);
+        }
+        finally
+        {
+            lives.Close(agentId);
+        }
+    }
+
+    async Task<AgentRun?> RunAsync(string agentId, LiveRun live, CancellationToken ct)
+    {
         var agent = await FindAsync(agentId, ct);
         if (agent is null)
         {
             return null;
         }
 
-        var run = await runner.RunAsync(agent.WithAskFirst(), Trigger, false, ct);
+        var run = await runner.RunAsync(agent.WithAskFirst(), Trigger, false, ct, live);
 
         await messages.AddAsync(new AgentMessage
         {
             AgentId = agentId,
             From = AgentMessageFrom.Agent,
-            Text = ReplyText(run),
+            Text = ReplyText(run, live),
             TimeUtc = timeProvider.GetUtcNow(),
-            RunId = run.Id
+            RunId = run.Id,
+            Steps = run.Steps.Select(StepOf).ToList()
         }, ct);
 
         return run;
@@ -83,12 +101,24 @@ public sealed class AgentChatRuns(
         TryQueue(agentId);
     }
 
-    // The summary of a run that finished, or the reason a run did not answer. Cut to the length of a message.
-    static string ReplyText(AgentRun run)
+    static AgentMessageStep StepOf(AgentStep step)
     {
+        return new AgentMessageStep(step.Tool, AgentFormat.Cut(step.Arguments, LiveRun.ArgumentLimit));
+    }
+
+    // The summary of a run that finished, what was written before the user stopped it, or the reason a run did not answer. Cut to the length of a message.
+    static string ReplyText(AgentRun run, LiveRun live)
+    {
+        if (run.Status == AgentRunStatus.Stopped)
+        {
+            var unfinished = live.UnfinishedText().Trim();
+            var text = unfinished.Length == 0 ? StoppedReply : $"{unfinished}\n\n{StoppedReply}";
+            return AgentFormat.Cut(text, AgentMessageRules.MaxReplyLength);
+        }
+
         if (run.Status == AgentRunStatus.Failed)
         {
-            return AgentFormat.Cut(CouldNotAnswer + run.Problem, AgentMessageRules.MaxLength);
+            return AgentFormat.Cut(CouldNotAnswer + run.Problem, AgentMessageRules.MaxReplyLength);
         }
 
         return string.IsNullOrWhiteSpace(run.Summary) ? NothingToAdd : run.Summary;

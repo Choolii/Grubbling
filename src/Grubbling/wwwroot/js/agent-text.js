@@ -8,7 +8,7 @@ const WEEKDAYS = WEEK.slice(0, 5);
 const WEEKEND = WEEK.slice(5);
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const RUN_LABELS = { done: "Done", capped: "Capped", failed: "Failed" };
+const RUN_LABELS = { done: "Done", capped: "Capped", failed: "Failed", stopped: "Stopped" };
 const RUN_TINTS = { done: "success", capped: "warning", failed: "error" };
 
 // The words the Grubbling events show, the same as the server's GrubblingEventKinds.

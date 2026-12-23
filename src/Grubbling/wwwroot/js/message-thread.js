@@ -1,20 +1,25 @@
 // The chat with one agent: its header, the bubbles, and the box for a new message. While the chat is on screen it polls
-// the thread: every 4 seconds while the agent is busy or the user spoke last, and every 30 seconds otherwise.
+// the thread: every 4 seconds while the user waits for an answer, and every 30 seconds otherwise. While the agent works, it
+// polls what the agent does right now instead, more than once a second.
 import { getJson, postJson } from "./api.js";
 import { element, problemFrom } from "./dom.js";
 import { avatarNode, moodOf } from "./message-avatar.js";
 import { messagesOnScreen, showInMain } from "./message-pane.js";
 import { countedBox } from "./message-controls.js";
-import { messageNode, thinkingNode } from "./message-bubbles.js";
+import { messageNode } from "./message-bubbles.js";
+import { liveNode } from "./message-steps.js";
 import { suggestionNode } from "./message-suggestion.js";
 import { refreshChatList } from "./messages-list.js";
 import { refreshMessagesBadge } from "./tab-badge.js";
 
+const LIVE_MS = 700;
 const FAST_MS = 4000;
 const SLOW_MS = 30000;
 const MAX_LENGTH = 2000;
 // How close to the bottom counts as "at the bottom", so the log keeps following the newest message.
 const NEAR_BOTTOM_PX = 40;
+
+const NOTHING_LIVE = { busy: true, canStop: false, items: [] };
 
 // The chat that is open. Only one is open at a time. Its state lives here, so the draft and the scroll survive a visit to
 // the profile.
@@ -36,6 +41,9 @@ function newThread(agentId) {
     agentId,
     ...parts,
     data: null,
+    live: NOTHING_LIVE,
+    liveSignature: "",
+    liveRow: null,
     signature: "",
     pinned: true,
     lastCount: -1,
@@ -51,6 +59,7 @@ function newThread(agentId) {
   thread.input.addEventListener("input", () => updateSendButton(thread));
   thread.input.addEventListener("keydown", event => onComposerKey(event, thread));
   thread.send.addEventListener("click", () => sendMessage(thread));
+  thread.stop.addEventListener("click", () => stopAgent(thread));
   return thread;
 }
 
@@ -68,9 +77,13 @@ function buildPane() {
   send.disabled = true;
 
   const composer = element("div", "thread-composer");
-  composer.append(field.wrap, send);
+  const stop = element("button", "button", "Stop");
+  stop.type = "button";
+  stop.hidden = true;
+
+  composer.append(field.wrap, stop, send);
   pane.append(header, loadNotice, log, sendNotice, composer);
-  return { pane, header, loadNotice, log, sendNotice, input: field.box, send };
+  return { pane, header, loadNotice, log, sendNotice, input: field.box, stop, send };
 }
 
 async function loadThread(thread) {
@@ -100,14 +113,83 @@ function isLive(thread) {
 
 function scheduleNext(thread) {
   clearTimeout(thread.timer);
+  const busy = thread.data !== null && thread.data.busy;
+  const next = busy ? loadLive : loadThread;
   thread.timer = setTimeout(() => {
     if (isLive(thread)) {
-      loadThread(thread);
+      next(thread);
     }
-  }, pollDelay(thread.data));
+  }, busy ? LIVE_MS : pollDelay(thread.data));
 }
 
-// Four seconds while the agent is working or the user is waiting for an answer, thirty seconds otherwise.
+// Reads what the agent does right now. When it has finished, the thread is read again, with the reply in it.
+async function loadLive(thread) {
+  try {
+    const live = await getJson(livePath(thread.agentId));
+    if (!isLive(thread)) {
+      return;
+    }
+
+    thread.loadNotice.replaceChildren();
+    if (!live.busy) {
+      loadThread(thread);
+      return;
+    }
+
+    applyLive(thread, live);
+  } catch (error) {
+    if (isLive(thread)) {
+      thread.loadNotice.replaceChildren(problemFrom(error));
+    }
+  }
+
+  if (isLive(thread)) {
+    scheduleNext(thread);
+  }
+}
+
+function applyLive(thread, live) {
+  thread.live = live;
+  updateStopButton(thread);
+
+  const signature = JSON.stringify(live);
+  if (signature === thread.liveSignature || thread.liveRow === null) {
+    return;
+  }
+
+  const stick = thread.pinned;
+  const row = liveNode(thread.data.name, live);
+  thread.liveSignature = signature;
+  thread.liveRow.replaceWith(row);
+  thread.liveRow = row;
+  if (stick) {
+    thread.log.scrollTop = thread.log.scrollHeight;
+  }
+}
+
+async function stopAgent(thread) {
+  thread.stop.disabled = true;
+  thread.sendNotice.replaceChildren();
+  try {
+    await postJson(`${livePath(thread.agentId)}/stop`);
+  } catch (error) {
+    if (current === thread) {
+      thread.sendNotice.replaceChildren(problemFrom(error));
+    }
+  }
+}
+
+// Shown only while there is a chat run to stop. A scheduled run of the agent is not stopped from here.
+function updateStopButton(thread) {
+  const canStop = thread.data !== null && thread.data.busy && thread.live.canStop;
+  if (canStop && thread.stop.hidden) {
+    thread.stop.disabled = false;
+  }
+
+  thread.stop.hidden = !canStop;
+}
+
+// Four seconds while the user is waiting for an answer, thirty seconds otherwise.
 function pollDelay(data) {
   if (!data) {
     return FAST_MS;
@@ -115,13 +197,18 @@ function pollDelay(data) {
 
   const last = data.messages.at(-1);
   const waitingForAnswer = last !== undefined && last.from === "user";
-  return data.busy || waitingForAnswer ? FAST_MS : SLOW_MS;
+  return waitingForAnswer ? FAST_MS : SLOW_MS;
 }
 
 // Draws the thread when it has changed. The chats list and the tab badge are refreshed when the number of messages changes,
 // because reading the thread marks its messages as read.
 function applyThread(thread, data) {
   thread.data = data;
+  if (!data.busy) {
+    thread.live = NOTHING_LIVE;
+  }
+
+  updateStopButton(thread);
   const signature = JSON.stringify(data);
   if (signature !== thread.signature) {
     const stick = thread.pinned;
@@ -168,8 +255,11 @@ function headerNodes(agentId, data) {
 // The messages and the suggestions in the order they were made. A suggestion is a card, placed by its creation time.
 function logNodes(thread, data) {
   const nodes = timelineNodes(thread, data);
+  thread.liveRow = null;
   if (data.busy) {
-    nodes.push(thinkingNode(data.name));
+    thread.liveRow = liveNode(data.name, thread.live);
+    thread.liveSignature = JSON.stringify(thread.live);
+    nodes.push(thread.liveRow);
   }
 
   if (nodes.length === 0) {
@@ -229,7 +319,7 @@ function acceptSent(thread, saved, text) {
   }
 
   thread.pinned = true;
-  applyThread(thread, { ...thread.data, messages: [...thread.data.messages, saved] });
+  applyThread(thread, { ...thread.data, busy: true, messages: [...thread.data.messages, saved] });
   scheduleNext(thread);
 }
 
@@ -249,6 +339,10 @@ function updateSendButton(thread) {
 
 function isNearBottom(log) {
   return log.scrollHeight - log.scrollTop - log.clientHeight < NEAR_BOTTOM_PX;
+}
+
+function livePath(agentId) {
+  return `api/agents/${encodeURIComponent(agentId)}/live`;
 }
 
 function messagesPath(agentId) {

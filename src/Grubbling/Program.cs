@@ -274,6 +274,7 @@ builder.Services.AddHostedService<AgentWorker>();
 // and the two always-on tools are added here too: remember and ask_user are every agent's tools.
 builder.Services.AddSingleton<AgentNoteStore>();
 builder.Services.AddSingleton<AgentMessageStore>();
+builder.Services.AddSingleton<LiveRuns>();
 builder.Services.AddTransient<AgentChatRuns>();
 builder.Services.AddTransient<IAgentTool, RememberTool>();
 builder.Services.AddTransient<IAgentTool, AskUserTool>();
@@ -341,6 +342,7 @@ app.MapDaysAheadEndpoints();
 app.MapInventoryEndpoints();
 app.MapAgentEndpoints();
 app.MapAgentChatEndpoints();
+app.MapAgentLiveEndpoints();
 app.MapAttentionEndpoints();
 app.MapHandbookEndpoints();
 app.MapAgentNoteEndpoints();

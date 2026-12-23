@@ -54,4 +54,7 @@ public static class AgentRunStatus
     public const string Failed = "failed";
 
     public const string Capped = "capped";
+
+    // The user pressed Stop in the chat.
+    public const string Stopped = "stopped";
 }
