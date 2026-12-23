@@ -14,6 +14,7 @@ public sealed class AgentRunner(
     AgentNoteStore notes,
     AgentMessageStore messages,
     AgentSuggestionStore suggestions,
+    AgentActionStore requests,
     HomeClock clock,
     HomeAssistantClient homeAssistant,
     TimeProvider timeProvider,
@@ -151,9 +152,10 @@ public sealed class AgentRunner(
         var conversation = await ConversationAsync(agent, trigger, ct);
         var made = await SuggestionsAsync(agent, ct);
         var reviewed = await ReviewedAsync(agent, trigger, ct);
+        var changes = await ChangesAsync(agent, ct);
         var localNow = TimeZoneInfo.ConvertTime(timeProvider.GetUtcNow(), zone);
 
-        return AgentPrompt.Build(agent, trigger, localNow, zone, memory, conversation, made, reviewed);
+        return AgentPrompt.Build(agent, trigger, localNow, zone, memory, conversation, made, reviewed, changes);
     }
 
     // What the agent looked up for the messages before this one. Only a chat run is given it.
@@ -177,6 +179,22 @@ public sealed class AgentRunner(
 
         var all = await runs.ListAsync(agent.Id, ct);
         return SelfReview.RunsToReview(all);
+    }
+
+    // The changes asked for in the chat and what became of them. Only Grubbling itself asks for changes.
+    async Task<List<AgentActionRequest>> ChangesAsync(Agent agent, CancellationToken ct)
+    {
+        if (!MainAgent.Is(agent.Id))
+        {
+            return [];
+        }
+
+        var all = await requests.ListAllAsync(ct);
+        return all
+            .Where(request => MainAgent.Is(request.AgentId))
+            .OrderBy(request => request.CreatedUtc)
+            .TakeLast(AgentPromptSections.ChangeLimit)
+            .ToList();
     }
 
     // What the agent suggested and what the user did with it. Every run is told, so the agent does not repeat itself.

@@ -114,6 +114,7 @@ public sealed class AgentActionStore(GrubblingSettings settings, TimeProvider ti
             if (request is not null)
             {
                 request.Outcome = outcome;
+                request.FinishedUtc = timeProvider.GetUtcNow();
             }
         }, ct);
     }

@@ -44,6 +44,11 @@ public static class AgentActionEndpoints
             return StoragePageAgent.Name;
         }
 
+        if (MainAgent.Is(request.AgentId))
+        {
+            return MainAgent.Name;
+        }
+
         return agent?.Name ?? "An agent";
     }
 

@@ -4,7 +4,8 @@ using Grubbling.Mcp;
 namespace Grubbling.Agents;
 
 // Every tool the agents may use, registered once. It finds a tool by its name, and says which tools an agent may send to the model.
-// Grubbling itself can also look up the MCP tools that read. They are not in All, so no other agent is offered them.
+// Grubbling itself can also look up the MCP tools that read, and ask for the changes in ChatChanges. They are not in All, so
+// no other agent is offered them.
 public sealed class AgentToolbox(IEnumerable<IAgentTool> tools, McpChatTools more)
 {
     // The tools every agent has, whether or not it lists them: its own memory and its questions to the user.
@@ -68,7 +69,9 @@ public sealed class AgentToolbox(IEnumerable<IAgentTool> tools, McpChatTools mor
     public List<ToolSpec> SpecsFor(Agent agent, IReadOnlySet<string>? loaded = null)
     {
         var own = all.Where(tool => Allows(agent, tool.Name));
+        var changes = MainAgent.Is(agent.Id) ? ChatChanges.Names : [];
         var lookedUp = (loaded ?? new HashSet<string>())
+            .Union(changes)
             .Where(name => !Allows(agent, name))
             .Order(StringComparer.Ordinal)
             .Select(name => FindFor(agent, name))

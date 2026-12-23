@@ -35,10 +35,27 @@ public sealed class AgentActionRequest
     // One of AgentActionStatus.
     public string Status { get; set; } = AgentActionStatus.Pending;
 
+    // A request whose time is up counts as expired, even before the minute pass has marked it.
+    public string StatusAt(DateTimeOffset now)
+    {
+        return Status == AgentActionStatus.Pending && ExpiresUtc <= now ? AgentActionStatus.Expired : Status;
+    }
+
     // What happened when the user approved it: the line the log kept, or the reason nothing was done. Null until then.
     public string? Outcome { get; set; }
 
     public DateTimeOffset? AnsweredUtc { get; set; }
+
+    // For a change from the chat with Grubbling only: what the card says, and what tells whether it still holds (see
+    // ChatChangeDescriber). Service is then the name of the MCP tool, and Data holds its arguments.
+    public string? Title { get; set; }
+
+    public string? Details { get; set; }
+
+    public string? Fingerprint { get; set; }
+
+    // When the outcome was known. Null until then.
+    public DateTimeOffset? FinishedUtc { get; set; }
 
     // The days of history a purge keeps, for a purge request only. Null for every other request.
     public int? KeepDays { get; set; }

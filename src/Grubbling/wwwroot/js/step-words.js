@@ -40,6 +40,14 @@ const WORDS = {
   suggest_handbook: "Suggesting a handbook line",
   suggest_instruction: "Suggesting an instruction",
   remember: "Updating its notes",
+  create_instruction: "Asking to create an instruction",
+  redraft_instruction: "Asking to rewrite an instruction",
+  activate_instruction: "Asking to switch on an instruction",
+  pause_instruction: "Asking to pause an instruction",
+  clear_override: "Asking to end a manual override",
+  remake_day_plan: "Asking to make the day plan again",
+  run_agent: "Asking to run an agent",
+  add_home_note: "Asking to add a note",
   ask_user: "Asking you"
 };
 

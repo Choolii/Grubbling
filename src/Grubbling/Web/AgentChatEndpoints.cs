@@ -67,6 +67,7 @@ public static class AgentChatEndpoints
         AgentChatRuns chats,
         AgentMessageStore messages,
         AgentSuggestionStore suggestions,
+        AgentActionStore requests,
         AgentQueue queue,
         TimeProvider time,
         CancellationToken ct)
@@ -87,7 +88,8 @@ public static class AgentChatEndpoints
             queue.IsBusy(agent.Id),
             MainAgent.Is(agent.Id),
             list.Select(MessageView.Of).ToList(),
-            shown));
+            shown,
+            await ChangesAsync(agent.Id, requests, time, ct)));
     }
 
     // The suggestions the chat shows for one agent: the open ones, and the ones decided in the last 7 days.
@@ -95,6 +97,16 @@ public static class AgentChatEndpoints
     {
         var all = await suggestions.ListAsync(ct);
         return AgentSuggestionSelection.For(all, agentId, time.GetUtcNow()).Select(SuggestionView.Of).ToList();
+    }
+
+    // The changes asked for in this chat, answered ones too. Only the chat with Grubbling has any.
+    static async Task<List<ChatChangeView>> ChangesAsync(string agentId, AgentActionStore requests, TimeProvider time, CancellationToken ct)
+    {
+        var all = await requests.ListAllAsync(ct);
+        return all
+            .Where(request => request.AgentId == agentId && request.Title is not null)
+            .Select(request => ChatChangeView.Of(request, time.GetUtcNow()))
+            .ToList();
     }
 
     // The message is saved first, so a run that is ending now sees it. A busy agent answers it when its run ends.
@@ -165,7 +177,7 @@ public sealed record ChatLastMessage(string From, string Text, DateTimeOffset Ti
 
 // The chat of one agent, oldest message first. The suggestions are shown in the chat by their creation time.
 // Main is true for Grubbling itself, which has no profile page.
-public sealed record ConversationView(string AgentId, string Name, bool Busy, bool Main, List<MessageView> Messages, List<SuggestionView> Suggestions);
+public sealed record ConversationView(string AgentId, string Name, bool Busy, bool Main, List<MessageView> Messages, List<SuggestionView> Suggestions, List<ChatChangeView> Changes);
 
 // One message as the chat shows it.
 public sealed record MessageView(string Id, string From, string Text, DateTimeOffset TimeUtc, bool IsQuestion, string? RunId, List<AgentMessageStep> Steps)
@@ -173,6 +185,16 @@ public sealed record MessageView(string Id, string From, string Text, DateTimeOf
     public static MessageView Of(AgentMessage message)
     {
         return new MessageView(message.Id, message.From, message.Text, message.TimeUtc, message.IsQuestion, message.RunId, message.Steps);
+    }
+}
+
+// One change as the chat shows it: a card with what will happen, and Approve and Reject while it waits. The answers go to
+// api/agents/actions. An approved one has no outcome while it runs.
+public sealed record ChatChangeView(string Id, string Title, string Details, string Status, string? Outcome, DateTimeOffset CreatedUtc)
+{
+    public static ChatChangeView Of(AgentActionRequest request, DateTimeOffset now)
+    {
+        return new ChatChangeView(request.Id, request.Title!, request.Details ?? string.Empty, request.StatusAt(now), request.Outcome, request.CreatedUtc);
     }
 }
 

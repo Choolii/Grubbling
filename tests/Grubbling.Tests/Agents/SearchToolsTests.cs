@@ -10,7 +10,7 @@ using Xunit;
 namespace Grubbling.Tests.Agents;
 
 // The chat with Grubbling looks up the MCP tools that read, and uses them. No other agent may, and no tool that changes
-// something can be reached this way.
+// something can be reached this way, except the ones that ask the user first.
 public sealed class SearchToolsTests
 {
     [Theory]
@@ -91,9 +91,10 @@ public sealed class SearchToolsTests
         Assert.DoesNotContain(toolbox.SpecsFor(agent, new HashSet<string> { "get_overrides" }), spec => spec.Name == "get_overrides");
     }
 
-    // The guard of this part: whatever tool is added to MCP later, one that is not marked read-only stays out of the chat.
+    // The guard of the chat: whatever tool is added to MCP later, one that is not marked read-only stays out, unless it is
+    // one of the changes the chat may ask for. Those only ask.
     [Fact]
-    public async Task NoToolThatChangesSomething_IsInTheChat()
+    public async Task AToolThatChangesSomething_IsNotInTheChat_OrOnlyAsks()
     {
         await using var rig = new AgentRig();
         var toolbox = rig.Get<AgentToolbox>();
@@ -105,7 +106,9 @@ public sealed class SearchToolsTests
             .ToList();
 
         Assert.NotEmpty(changing);
-        Assert.All(changing, name => Assert.Null(toolbox.FindFor(MainAgent.Build(), name)));
+        var inChat = changing.Where(name => toolbox.FindFor(MainAgent.Build(), name) is not null).ToList();
+        Assert.Equal(ChatChanges.Names.Order(), inChat.Order());
+        Assert.All(inChat, name => Assert.IsType<ChatChangeTool>(toolbox.FindFor(MainAgent.Build(), name)));
         Assert.Null(toolbox.FindFor(MainAgent.Build(), "get_agent_messages"));
         Assert.All(McpChatTools.All, tool => Assert.DoesNotContain(tool.Method.GetParameters(), item => item.ParameterType == typeof(McpChanges)));
     }

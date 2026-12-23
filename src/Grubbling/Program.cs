@@ -255,6 +255,8 @@ builder.Services.AddTransient<IAgentTool, GetAgentsTool>();
 builder.Services.AddTransient<IAgentTool, AskAgentTool>();
 builder.Services.AddTransient<IAgentTool, SearchToolsTool>();
 builder.Services.AddTransient<McpChatTools>();
+builder.Services.AddTransient<ChatChangeDescriber>();
+builder.Services.AddTransient<ChatChangeRunner>();
 builder.Services.AddSingleton<AgentActionStore>();
 builder.Services.AddTransient<AgentActionDescriber>();
 builder.Services.AddTransient<AgentActionNotifier>();

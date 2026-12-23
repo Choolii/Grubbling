@@ -31,6 +31,7 @@ const KIND_LABELS = {
   days_ahead: "Days ahead",
   resumed: "Resumed",
   mcp_change: "MCP change",
+  chat_change: "Change from the chat",
   warning: "Warning"
 };
 

@@ -1,4 +1,5 @@
 using Grubbling.Executor;
+using Grubbling.Mcp;
 using Grubbling.Rules;
 using Grubbling.Settings;
 
@@ -13,6 +14,8 @@ public sealed class AgentActionApprover(
     InstructionService instructions,
     EntityDisabler disabler,
     EntityPurger purger,
+    ChatChangeRunner chatChanges,
+    AgentChatRuns chats,
     ActionLog log,
     GrubblingSettings settings,
     TimeProvider timeProvider)
@@ -28,14 +31,27 @@ public sealed class AgentActionApprover(
 
         var request = await requests.GetAsync(id, ct);
         var outcome = request is null ? "The request was not found, so nothing was done." : await RunApprovedAsync(request, ct);
-        await requests.SetOutcomeAsync(id, outcome, ct);
+        // Kept even when the page has gone, so the card never stays without an outcome.
+        await requests.SetOutcomeAsync(id, outcome, CancellationToken.None);
+        await ContinueChatAsync(id, CancellationToken.None);
         return new AgentActionReply(AgentActionAnswer.Answered, outcome);
     }
 
     public async Task<AgentActionReply> RejectAsync(string id, CancellationToken ct)
     {
         var answer = await requests.AnswerAsync(id, AgentActionStatus.Rejected, ct);
+        await ContinueChatAsync(id, ct);
         return new AgentActionReply(answer, string.Empty);
+    }
+
+    // After the user has answered the cards in the chat, Grubbling goes on with what it was doing.
+    async Task ContinueChatAsync(string id, CancellationToken ct)
+    {
+        var request = await requests.GetAsync(id, ct);
+        if (request is not null && MainAgent.Is(request.AgentId))
+        {
+            await chats.ContinueAfterApprovalAsync(ct);
+        }
     }
 
     // A failure to reach Home Assistant is kept as the outcome, so the user sees why the action did not happen.
@@ -49,10 +65,20 @@ public sealed class AgentActionApprover(
         {
             return $"Could not run it: {ex.Message}";
         }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return "It took too long to answer. Look whether it was done before you try again.";
+        }
     }
 
     async Task<string> RunAsync(AgentActionRequest request, CancellationToken ct)
     {
+        // A change from the chat runs to its end even when the user leaves the page, since a draft can take a while.
+        if (MainAgent.Is(request.AgentId))
+        {
+            return await chatChanges.RunAsync(request, CancellationToken.None);
+        }
+
         var agent = await AgentForAsync(request, ct);
         if (agent is null || agent.Status != AgentStatus.Active)
         {

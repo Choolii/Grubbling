@@ -9,6 +9,12 @@ public sealed class AgentActionDescriber(DeviceLookup devices, InstructionStore 
 {
     public async Task<string> SubjectAsync(AgentActionRequest request, CancellationToken ct = default)
     {
+        // A change from the chat has its words already, written when the card was made.
+        if (request.Title is not null)
+        {
+            return $"{request.Title}: {request.Details}";
+        }
+
         if (request.InstructionId is not null)
         {
             // The store answers null for a missing instruction, so a deleted one is named by its id instead of failing.

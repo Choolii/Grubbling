@@ -9,6 +9,7 @@ import { countedBox } from "./message-controls.js";
 import { messageNode } from "./message-bubbles.js";
 import { liveNode } from "./message-steps.js";
 import { suggestionNode } from "./message-suggestion.js";
+import { changeNode, isRunning } from "./message-change.js";
 import { refreshChatList } from "./messages-list.js";
 import { refreshMessagesBadge } from "./tab-badge.js";
 
@@ -197,7 +198,7 @@ function pollDelay(data) {
 
   const last = data.messages.at(-1);
   const waitingForAnswer = last !== undefined && last.from === "user";
-  return waitingForAnswer ? FAST_MS : SLOW_MS;
+  return waitingForAnswer || data.changes.some(isRunning) ? FAST_MS : SLOW_MS;
 }
 
 // Draws the thread when it has changed. The chats list and the tab badge are refreshed when the number of messages changes,
@@ -252,7 +253,7 @@ function headerNodes(agentId, data) {
   return [back, avatarNode(data.name, mood), titles];
 }
 
-// The messages and the suggestions in the order they were made. A suggestion is a card, placed by its creation time.
+// The messages, the suggestions and the changes in the order they were made. The last two are cards, placed by their creation time.
 function logNodes(thread, data) {
   const nodes = timelineNodes(thread, data);
   thread.liveRow = null;
@@ -278,6 +279,10 @@ function timelineNodes(thread, data) {
     ...data.suggestions.map(suggestion => ({
       time: suggestion.createdUtc,
       node: suggestionNode(suggestion, () => loadThread(thread))
+    })),
+    ...data.changes.map(change => ({
+      time: change.createdUtc,
+      node: changeNode(change, () => loadThread(thread))
     }))
   ];
 

@@ -9,10 +9,15 @@ public sealed class AgentChatRuns(
     AgentQueue queue,
     AgentMessageStore messages,
     LiveRuns lives,
+    AgentRunStore runs,
+    AgentActionStore requests,
     TimeProvider timeProvider)
 {
     // What a run that answers the chat says it was started by. The run log and the prompt show it.
     public const string Trigger = "Message from the user";
+
+    // A run that goes on after the user approved a change in the chat. It is a chat run too.
+    public const string ApprovedTrigger = "The user approved a change";
 
     // Shown in the chat when the run ends without an answer. The problem is added after it.
     const string CouldNotAnswer = "I could not answer: ";
@@ -23,12 +28,12 @@ public sealed class AgentChatRuns(
 
     public static bool IsChat(string trigger)
     {
-        return trigger == Trigger;
+        return trigger is Trigger or ApprovedTrigger;
     }
 
     // Reserves the agent and queues a chat run. False when the agent is already busy: the run that is running answers
     // the message later (see QueueIfUnansweredAsync). The message must be saved before this is called.
-    public bool TryQueue(string agentId)
+    public bool TryQueue(string agentId, string trigger = Trigger)
     {
         if (!queue.TryReserve(agentId))
         {
@@ -36,7 +41,7 @@ public sealed class AgentChatRuns(
         }
 
         lives.Open(agentId);
-        queue.Enqueue(new AgentQueueItem(agentId, Trigger));
+        queue.Enqueue(new AgentQueueItem(agentId, trigger));
         return true;
     }
 
@@ -47,12 +52,12 @@ public sealed class AgentChatRuns(
     }
 
     // Runs the chat run and posts its reply. Null when the agent was deleted, since then nothing answers.
-    public async Task<AgentRun?> RunAsync(string agentId, CancellationToken ct)
+    public async Task<AgentRun?> RunAsync(string agentId, CancellationToken ct, string trigger = Trigger)
     {
         var live = lives.Open(agentId);
         try
         {
-            return await RunAsync(agentId, live, ct);
+            return await RunAsync(agentId, trigger, live, ct);
         }
         finally
         {
@@ -60,7 +65,7 @@ public sealed class AgentChatRuns(
         }
     }
 
-    async Task<AgentRun?> RunAsync(string agentId, LiveRun live, CancellationToken ct)
+    async Task<AgentRun?> RunAsync(string agentId, string trigger, LiveRun live, CancellationToken ct)
     {
         var agent = await FindAsync(agentId, ct);
         if (agent is null)
@@ -68,7 +73,7 @@ public sealed class AgentChatRuns(
             return null;
         }
 
-        var run = await runner.RunAsync(agent.WithAskFirst(), Trigger, false, ct, live);
+        var run = await runner.RunAsync(agent.WithAskFirst(), trigger, false, ct, live);
 
         await messages.AddAsync(new AgentMessage
         {
@@ -93,12 +98,40 @@ public sealed class AgentChatRuns(
             .Select(message => (DateTimeOffset?)message.TimeUtc)
             .Max();
 
-        if (newestFromUser is null || newestFromUser <= runStartedUtc)
+        if (newestFromUser is not null && newestFromUser > runStartedUtc)
+        {
+            TryQueue(agentId);
+            return;
+        }
+
+        if (MainAgent.Is(agentId))
+        {
+            await ContinueAsync(runStartedUtc, ct);
+        }
+    }
+
+    // Called when the user has answered a card. Grubbling goes on if a change was made since its last run. When it is
+    // busy, the check after the run (QueueIfUnansweredAsync) does the same.
+    public async Task ContinueAfterApprovalAsync(CancellationToken ct)
+    {
+        var all = await runs.ListAsync(MainAgent.Id, ct);
+        await ContinueAsync(all.FirstOrDefault()?.StartedUtc ?? DateTimeOffset.MinValue, ct);
+    }
+
+    // It waits until every card is answered, so the user is not told about one change while deciding on the next.
+    async Task ContinueAsync(DateTimeOffset lastRunUtc, CancellationToken ct)
+    {
+        var waiting = await requests.ListPendingAsync(ct);
+        if (waiting.Any(request => MainAgent.Is(request.AgentId)))
         {
             return;
         }
 
-        TryQueue(agentId);
+        var all = await requests.ListAllAsync(ct);
+        if (all.Any(request => MainAgent.Is(request.AgentId) && request.Status == AgentActionStatus.Approved && request.FinishedUtc > lastRunUtc))
+        {
+            TryQueue(MainAgent.Id, ApprovedTrigger);
+        }
     }
 
     static AgentMessageStep StepOf(AgentStep step)

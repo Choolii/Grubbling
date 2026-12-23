@@ -10,6 +10,11 @@ public static class AgentPromptSections
     // A long reply is cut in the prompt, so an old answer does not crowd out the rest.
     public const int ConversationTextLimit = 4000;
 
+    // The newest changes from the chat the agent is told about, and how much of each.
+    public const int ChangeLimit = 10;
+
+    const int ChangeTextLimit = 300;
+
     // The newest suggestions the agent is told about. The ones still waiting for the user come first, because they are never left out.
     public const int SuggestionLimit = 10;
 
@@ -63,6 +68,24 @@ public static class AgentPromptSections
             AgentSuggestionStatus.Used => "saved by the user",
             AgentSuggestionStatus.Dismissed => "dismissed by the user",
             _ => status
+        };
+    }
+
+    // The changes asked for in the chat, and what became of each. A card can be answered long after the run that made it.
+    public static string Changes(IReadOnlyList<AgentActionRequest> changes, DateTimeOffset now)
+    {
+        var lines = changes.Select(change => $"- {change.Title}: {AgentFormat.Cut(change.Details ?? string.Empty, ChangeTextLimit)} ({ChangeWords(change, now)})");
+        return "Changes you asked for (newest last):\n" + string.Join("\n", lines);
+    }
+
+    static string ChangeWords(AgentActionRequest change, DateTimeOffset now)
+    {
+        return change.StatusAt(now) switch
+        {
+            AgentActionStatus.Pending => "waiting for the user to press Approve, not done",
+            AgentActionStatus.Approved => $"approved by the user. {change.Outcome ?? "It is running now."}",
+            AgentActionStatus.Rejected => "rejected by the user, not done",
+            _ => "not answered in time, not done"
         };
     }
 

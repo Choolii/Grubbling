@@ -5,11 +5,19 @@ release gets a tag and a section here.
 
 ## Not released yet
 
+### Grubbling can make changes from the chat (0.52.0)
+
+- Ask Grubbling in the chat to create, rewrite, switch on or pause an instruction, end a manual override, make the day plan
+  again, run an agent, or add a note about the home.
+- Nothing happens by itself. Each change is a card that says what will happen, and it is done when you press **Approve**. Then
+  Grubbling goes on with what is left. A card waits for 24 hours, and shows on the Home tab too.
+- If the instruction has changed since the card was made, nothing is done.
+- Grubbling still cannot delete anything, change settings or switch a device from the chat.
+
 ### Grubbling can look up more in the chat (0.51.0)
 
 - When you chat with Grubbling, it can now find and use the MCP tools that read: costs and savings, goal checks, rule runs,
   manual overrides, the log, the automation behind a rule, and more. MCP does not need to be on.
-- It still changes nothing. The MCP tools that change something are not in the chat.
 
 ### The chat works live (0.50.0)
 

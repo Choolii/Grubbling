@@ -54,6 +54,9 @@ public static class TimelineLogEvents
             case LogKinds.McpChange:
                 return Event(entry, TimelineTypes.Manual, $"{entry.AgentName} via MCP", entry.Message, TimelineTints.Neutral);
 
+            case LogKinds.ChatChange:
+                return Event(entry, TimelineTypes.Manual, "You, in the chat", entry.Message, TimelineTints.Neutral);
+
             case LogKinds.Learned:
                 return Price(entry, names);
 

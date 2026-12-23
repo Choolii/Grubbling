@@ -34,3 +34,7 @@ and models, MCP's own settings, and approving an agent's device actions are not 
 
 The chat with Grubbling on the Messages tab can use the tools that read too, whether MCP is on or not. It looks one up when it
 needs it. Two are left out: `get_agent_messages`, which marks messages as read, and `suggest_agent_cron`, which asks the AI.
+
+The chat can also ask for some of the changes: `create_instruction`, `redraft_instruction`, `activate_instruction`,
+`pause_instruction`, `clear_override`, `remake_day_plan`, `run_agent` and `add_home_note`. There, calling one only makes a card.
+The change runs when the user presses Approve, and shows on the timeline as "You, in the chat".

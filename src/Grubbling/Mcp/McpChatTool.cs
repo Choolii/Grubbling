@@ -14,11 +14,15 @@ public sealed class McpChatTool : IAgentTool
 
     readonly IServiceProvider services;
 
-    public McpChatTool(string name, string description, MethodInfo method, IServiceProvider services)
+    // The right to make one change, which the user approved. Null for every tool that only reads.
+    readonly McpChanges? approved;
+
+    public McpChatTool(string name, string description, MethodInfo method, IServiceProvider services, McpChanges? approved = null)
     {
         Name = name;
         Description = description;
         this.services = services;
+        this.approved = approved;
 
         function = AIFunctionFactory.Create(method, target: null, new AIFunctionFactoryOptions
         {
@@ -37,7 +41,12 @@ public sealed class McpChatTool : IAgentTool
 
     public JsonElement Parameters => function.JsonSchema;
 
-    public async Task<string> RunAsync(JsonElement arguments, AgentToolContext context, CancellationToken ct)
+    public Task<string> RunAsync(JsonElement arguments, AgentToolContext context, CancellationToken ct)
+    {
+        return InvokeAsync(arguments, ct);
+    }
+
+    public async Task<string> InvokeAsync(JsonElement arguments, CancellationToken ct)
     {
         var values = new AIFunctionArguments { Services = services };
         if (arguments.ValueKind == JsonValueKind.Object)
@@ -76,7 +85,12 @@ public sealed class McpChatTool : IAgentTool
         return new AIFunctionFactoryOptions.ParameterBindingOptions
         {
             ExcludeFromSchema = true,
-            BindParameter = (_, _) => services.GetRequiredService(parameter.ParameterType)
+            BindParameter = (_, _) => ServiceFor(parameter.ParameterType)
         };
+    }
+
+    object ServiceFor(Type type)
+    {
+        return type == typeof(McpChanges) && approved is not null ? approved : services.GetRequiredService(type);
     }
 }

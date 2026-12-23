@@ -32,7 +32,8 @@ public static class AgentPrompt
         IReadOnlyList<AgentNote>? notes = null,
         IReadOnlyList<AgentMessage>? conversation = null,
         IReadOnlyList<AgentSuggestion>? suggestions = null,
-        IReadOnlyList<AgentRun>? reviewed = null)
+        IReadOnlyList<AgentRun>? reviewed = null,
+        IReadOnlyList<AgentActionRequest>? changes = null)
     {
         var now = localNow.ToString(NowFormat, CultureInfo.InvariantCulture);
         var act = HasActTool(agent) ? ActTemplate.Value.Trim() : null;
@@ -49,6 +50,11 @@ public static class AgentPrompt
         if (suggestions is { Count: > 0 })
         {
             sections.Add(AgentPromptSections.Suggestions(suggestions));
+        }
+
+        if (changes is { Count: > 0 })
+        {
+            sections.Add(AgentPromptSections.Changes(changes, localNow));
         }
 
         if (conversation is { Count: > 0 })

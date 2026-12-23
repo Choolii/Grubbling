@@ -47,4 +47,7 @@ public static class LogKinds
 
     // A change an MCP client made, such as deleting an instruction. AgentName holds the client's name.
     public const string McpChange = "mcp_change";
+
+    // A change the user approved on a card in the chat with Grubbling.
+    public const string ChatChange = "chat_change";
 }

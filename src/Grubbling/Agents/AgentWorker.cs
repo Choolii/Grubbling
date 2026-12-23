@@ -72,7 +72,7 @@ public sealed class AgentWorker(
 
         if (AgentChatRuns.IsChat(item.Trigger))
         {
-            return await services.GetRequiredService<AgentChatRuns>().RunAsync(item.AgentId, ct);
+            return await services.GetRequiredService<AgentChatRuns>().RunAsync(item.AgentId, ct, item.Trigger);
         }
 
         var agent = await services.GetRequiredService<AgentStore>().GetAsync(item.AgentId, ct);
