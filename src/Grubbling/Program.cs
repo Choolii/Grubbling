@@ -253,6 +253,8 @@ builder.Services.AddTransient<IAgentTool, SuggestMemoryTool>();
 builder.Services.AddTransient<IAgentTool, SuggestHandbookTool>();
 builder.Services.AddTransient<IAgentTool, GetAgentsTool>();
 builder.Services.AddTransient<IAgentTool, AskAgentTool>();
+builder.Services.AddTransient<IAgentTool, SearchToolsTool>();
+builder.Services.AddTransient<McpChatTools>();
 builder.Services.AddSingleton<AgentActionStore>();
 builder.Services.AddTransient<AgentActionDescriber>();
 builder.Services.AddTransient<AgentActionNotifier>();

@@ -8,6 +8,7 @@ using Grubbling.DayPlans;
 using Grubbling.Disk;
 using Grubbling.HomeAssistant;
 using Grubbling.Llm;
+using Grubbling.Mcp;
 using Grubbling.Prices;
 using Grubbling.Settings;
 
@@ -110,6 +111,10 @@ public sealed class GrubblingAppFactory(HttpStatusCode status, string json, Dict
 
             services.AddHttpClient<InfluxClient>()
                 .ConfigurePrimaryHttpMessageHandler(() => InfluxHandler);
+
+            // The MCP tools call the page's API of this same app.
+            services.AddHttpClient<McpApi>(http => http.BaseAddress = new Uri("http://localhost/"))
+                .ConfigurePrimaryHttpMessageHandler(() => Server.CreateHandler());
 
             services.AddHttpClient<LlmClient>()
                 .ConfigurePrimaryHttpMessageHandler(() => LlmHandler);

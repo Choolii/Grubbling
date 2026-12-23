@@ -13,6 +13,9 @@ public sealed class AgentToolContext(Agent agent, TimeZoneInfo zone, string runI
     // A test run writes nothing. It shows what the agent would have done, and the run log keeps that.
     public bool TestRun { get; } = testRun;
 
+    // The tools the run has looked up besides its own (see SearchToolsTool). They are sent to the model from the next turn.
+    public HashSet<string> LoadedTools { get; } = new(StringComparer.Ordinal);
+
     // The actions the run has asked for or made through the act tools. Each run may make few (see AgentActLimits).
     public int ActionsThisRun { get; private set; }
 

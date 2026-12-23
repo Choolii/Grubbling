@@ -19,6 +19,9 @@ public sealed class AgentLoop(LlmClient llm, AgentToolbox toolbox, TimeProvider 
     // The most of a tool's answer the AI reads. A longer answer is cut and marked, so the AI knows it is not whole.
     public const int ToolAnswerLimit = 6000;
 
+    // A tool that was looked up answers with a whole page's data, which is longer.
+    public const int LoadedToolAnswerLimit = 20000;
+
     // What the run log keeps of each call. The log is read by people, so it is short.
     public const int StepArgumentLimit = 1000;
     public const int StepAnswerLimit = 2000;
@@ -36,7 +39,6 @@ public sealed class AgentLoop(LlmClient llm, AgentToolbox toolbox, TimeProvider 
         ResolvedModel model,
         string systemPrompt,
         AgentToolContext context,
-        IReadOnlyList<ToolSpec> tools,
         RunTrail trail,
         IReadOnlyList<ToolChatMessage> earlier,
         TimeSpan runLimit,
@@ -52,7 +54,7 @@ public sealed class AgentLoop(LlmClient llm, AgentToolbox toolbox, TimeProvider 
 
         try
         {
-            var finished = await ConverseAsync(model, systemPrompt, context, tools, trail, messages, runLimit, limit.Token);
+            var finished = await ConverseAsync(model, systemPrompt, context, trail, messages, runLimit, limit.Token);
             if (finished is not null)
             {
                 return finished;
@@ -77,7 +79,6 @@ public sealed class AgentLoop(LlmClient llm, AgentToolbox toolbox, TimeProvider 
         ResolvedModel model,
         string systemPrompt,
         AgentToolContext context,
-        IReadOnlyList<ToolSpec> tools,
         RunTrail trail,
         List<ToolChatMessage> messages,
         TimeSpan runLimit,
@@ -89,6 +90,8 @@ public sealed class AgentLoop(LlmClient llm, AgentToolbox toolbox, TimeProvider 
         {
             while (timeProvider.GetUtcNow() < deadline)
             {
+                // Read again each turn, since the model may just have looked up more tools.
+                var tools = toolbox.SpecsFor(context.Agent, context.LoadedTools);
                 var turn = await AskAsync(model, systemPrompt, messages, tools, trail, limitToken);
                 if (turn.Calls.Count == 0)
                 {
@@ -165,13 +168,14 @@ public sealed class AgentLoop(LlmClient llm, AgentToolbox toolbox, TimeProvider 
             AgentFormat.Cut(answer, StepAnswerLimit),
             (long)elapsed.TotalMilliseconds));
 
-        return AgentFormat.Cut(answer, ToolAnswerLimit);
+        var limit = context.LoadedTools.Contains(call.Name) ? LoadedToolAnswerLimit : ToolAnswerLimit;
+        return AgentFormat.Cut(answer, limit);
     }
 
     // A tool outside the agent's list is refused, even when it exists. A tool that fails is answered as an error, so the AI can go on.
     async Task<string> RunToolAsync(ToolCall call, AgentToolContext context, CancellationToken ct)
     {
-        var tool = AgentToolbox.Allows(context.Agent, call.Name) ? toolbox.Find(call.Name) : null;
+        var tool = toolbox.FindFor(context.Agent, call.Name);
         if (tool is null)
         {
             return AgentAnswer.Error($"The tool '{call.Name}' is not in this agent's toolkit.");

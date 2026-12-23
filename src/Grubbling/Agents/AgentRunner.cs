@@ -10,7 +10,6 @@ namespace Grubbling.Agents;
 public sealed class AgentRunner(
     ProviderStore providers,
     AgentLoop loop,
-    AgentToolbox toolbox,
     AgentRunStore runs,
     AgentNoteStore notes,
     AgentMessageStore messages,
@@ -125,9 +124,13 @@ public sealed class AgentRunner(
             var prompt = await PromptAsync(agent, trigger, zone, ct);
 
             var earlier = await EarlierAsync(agent, trigger, zone, ct);
+
+            // The tools it looked up for the earlier messages are ready at once, so a follow-up need not search again.
+            context.LoadedTools.UnionWith(earlier.SelectMany(message => message.ToolCalls ?? []).Select(call => call.Name));
+
             var limit = AgentChatRuns.IsChat(trigger) ? AgentLoop.ChatRunLimit : AgentLoop.RunLimit;
 
-            return await loop.RunAsync(model, prompt, context, toolbox.SpecsFor(agent), trail, earlier, limit, ct);
+            return await loop.RunAsync(model, prompt, context, trail, earlier, limit, ct);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {

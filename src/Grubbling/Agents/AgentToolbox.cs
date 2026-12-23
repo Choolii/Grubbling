@@ -1,9 +1,11 @@
 using Grubbling.Llm;
+using Grubbling.Mcp;
 
 namespace Grubbling.Agents;
 
 // Every tool the agents may use, registered once. It finds a tool by its name, and says which tools an agent may send to the model.
-public sealed class AgentToolbox(IEnumerable<IAgentTool> tools)
+// Grubbling itself can also look up the MCP tools that read. They are not in All, so no other agent is offered them.
+public sealed class AgentToolbox(IEnumerable<IAgentTool> tools, McpChatTools more)
 {
     // The tools every agent has, whether or not it lists them: its own memory and its questions to the user.
     // They are not offered on the Agents page, since no agent is without them.
@@ -18,7 +20,8 @@ public sealed class AgentToolbox(IEnumerable<IAgentTool> tools)
     public static readonly IReadOnlySet<string> MainOnly = new HashSet<string>(StringComparer.Ordinal)
     {
         GetAgentsTool.ToolName,
-        AskAgentTool.ToolName
+        AskAgentTool.ToolName,
+        SearchToolsTool.ToolName
     };
 
     readonly List<IAgentTool> all = tools.ToList();
@@ -31,6 +34,17 @@ public sealed class AgentToolbox(IEnumerable<IAgentTool> tools)
     public IAgentTool? Find(string name)
     {
         return all.FirstOrDefault(tool => tool.Name == name);
+    }
+
+    // The tool when this agent may call it, or null.
+    public IAgentTool? FindFor(Agent agent, string name)
+    {
+        if (Allows(agent, name))
+        {
+            return Find(name);
+        }
+
+        return MainAgent.Is(agent.Id) ? more.Find(name) : null;
     }
 
     public static bool IsAlwaysOn(string name)
@@ -50,10 +64,18 @@ public sealed class AgentToolbox(IEnumerable<IAgentTool> tools)
     }
 
     // The tools the agent may use, as the model sees them. A name that the agent lists but the toolbox lacks is left out.
-    public List<ToolSpec> SpecsFor(Agent agent)
+    // Loaded holds the names of the tools the run has looked up.
+    public List<ToolSpec> SpecsFor(Agent agent, IReadOnlySet<string>? loaded = null)
     {
-        return all
-            .Where(tool => Allows(agent, tool.Name))
+        var own = all.Where(tool => Allows(agent, tool.Name));
+        var lookedUp = (loaded ?? new HashSet<string>())
+            .Where(name => !Allows(agent, name))
+            .Order(StringComparer.Ordinal)
+            .Select(name => FindFor(agent, name))
+            .OfType<IAgentTool>();
+
+        return own
+            .Concat(lookedUp)
             .Select(tool => new ToolSpec(tool.Name, tool.Description, tool.Parameters))
             .ToList();
     }

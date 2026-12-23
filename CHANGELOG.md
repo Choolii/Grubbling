@@ -5,6 +5,12 @@ release gets a tag and a section here.
 
 ## Not released yet
 
+### Grubbling can look up more in the chat (0.51.0)
+
+- When you chat with Grubbling, it can now find and use the MCP tools that read: costs and savings, goal checks, rule runs,
+  manual overrides, the log, the automation behind a rule, and more. MCP does not need to be on.
+- It still changes nothing. The MCP tools that change something are not in the chat.
+
 ### The chat works live (0.50.0)
 
 - While an agent answers you on the Messages tab, you see each step it takes and the text as it is written. A **Stop** button

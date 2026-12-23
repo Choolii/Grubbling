@@ -1,5 +1,5 @@
 name: Grubbling
-version: "0.50.0"
+version: "0.51.0"
 slug: grubbling
 # Turned on at the first release. With it, Home Assistant pulls the image that .github/workflows/release.yml publishes
 # instead of building, so a user needs no .NET. Local installs copied with

@@ -31,3 +31,6 @@ The MCP tools mirror the web page: each one calls the page's own API, so it read
 A client only reads until "May change" is ticked for it on Settings → MCP. Then it can also make the page's changes,
 such as pausing or deleting an instruction, and each change shows on the timeline as "<client> via MCP". AI providers
 and models, MCP's own settings, and approving an agent's device actions are not tools, on purpose.
+
+The chat with Grubbling on the Messages tab can use the tools that read too, whether MCP is on or not. It looks one up when it
+needs it. Two are left out: `get_agent_messages`, which marks messages as read, and `suggest_agent_cron`, which asks the AI.
