@@ -119,6 +119,26 @@ public sealed class AgentActionStore(GrubblingSettings settings, TimeProvider ti
         }, ct);
     }
 
+    // Called at the start, before anything can be approved. A change from the chat that was approved but has no outcome was cut
+    // off when the app stopped, and nothing will finish it.
+    public Task CloseInterruptedAsync(string outcome, CancellationToken ct = default)
+    {
+        return file.ChangeAsync(all =>
+        {
+            foreach (var request in all.Where(item => MainAgent.Is(item.AgentId) && IsRunning(item)))
+            {
+                request.Outcome = outcome;
+                request.FinishedUtc = timeProvider.GetUtcNow();
+            }
+        }, ct);
+    }
+
+    // Approved, and still being done.
+    public static bool IsRunning(AgentActionRequest request)
+    {
+        return request.Status == AgentActionStatus.Approved && request.Outcome is null;
+    }
+
     // Marks the waiting requests whose time is up as expired. The minute pass calls this, and nothing runs after it.
     // The file is written only when something has expired, so the minute pass does not write it every time.
     public async Task ExpireDueAsync(CancellationToken ct = default)

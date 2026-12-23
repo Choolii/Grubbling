@@ -34,7 +34,9 @@ public static class McpHost
         services.AddHttpContextAccessor();
         services.AddTransient<McpCaller>();
         services.AddTransient<McpChanges>();
-        services.AddHttpClient<McpApi>(http => http.Timeout = TimeSpan.FromMinutes(3));
+
+        // Longer than the ten minutes the user may give a slow AI model, so a draft is not cut off here.
+        services.AddHttpClient<McpApi>(http => http.Timeout = TimeSpan.FromMinutes(11));
 
         // The tools are split by the page they mirror: instructions, agents, and the home with its prices, reviews and upkeep.
         services.AddMcpServer()

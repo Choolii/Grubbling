@@ -10,9 +10,24 @@ namespace Grubbling.Agents;
 public sealed class AgentWorker(
     IServiceScopeFactory scopes,
     AgentQueue queue,
+    AgentActionStore requests,
     GrubblingSettings settings,
     ILogger<AgentWorker> logger) : BackgroundService
 {
+    const string Interrupted = "Grubbling was restarted before this was done. Look whether it was done before you try again.";
+
+    // The page is not served until this is done, so a change that is approved from now on is never closed by mistake.
+    public override async Task StartAsync(CancellationToken cancellationToken)
+    {
+        if (settings.ExecutorEnabled)
+        {
+            await SafeRun.RunAsync(() => requests.CloseInterruptedAsync(Interrupted, cancellationToken), logger, LogLevel.Error, cancellationToken,
+                "Could not close the changes that were cut off by the restart.");
+        }
+
+        await base.StartAsync(cancellationToken);
+    }
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         if (!settings.ExecutorEnabled)
@@ -20,9 +35,18 @@ public sealed class AgentWorker(
             return;
         }
 
+        await SafeRun.RunAsync(() => ResumeChatsAsync(stoppingToken), logger, LogLevel.Error, stoppingToken,
+            "Could not go on with the chats after the restart.");
+
         await Task.WhenAll(
             WorkAsync(queue.NextAsync, stoppingToken),
             WorkAsync(queue.NextChatAsync, stoppingToken));
+    }
+
+    async Task ResumeChatsAsync(CancellationToken ct)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<AgentChatRuns>().ResumeAsync(ct);
     }
 
     // Takes one run after another from one of the queue's two lines, until the app stops.

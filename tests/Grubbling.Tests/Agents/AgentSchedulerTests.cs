@@ -287,6 +287,7 @@ public sealed class AgentSchedulerTests
         return new AgentWorker(
             rig.App.Services.GetRequiredService<IServiceScopeFactory>(),
             rig.Get<AgentQueue>(),
+            rig.Get<AgentActionStore>(),
             rig.Get<Grubbling.Settings.GrubblingSettings>(),
             NullLogger<AgentWorker>.Instance);
     }

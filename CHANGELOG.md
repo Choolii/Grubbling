@@ -8,10 +8,12 @@ release gets a tag and a section here.
 ### Grubbling can make changes from the chat (0.52.0)
 
 - Ask Grubbling in the chat to create, rewrite, switch on or pause an instruction, end a manual override, make the day plan
-  again, run an agent, or add a note about the home.
+  again, run an agent, or add a note about the home. When a new instruction needs an answer, you can answer in the chat.
 - Nothing happens by itself. Each change is a card that says what will happen, and it is done when you press **Approve**. Then
   Grubbling goes on with what is left. A card waits for 24 hours, and shows on the Home tab too.
-- If the instruction has changed since the card was made, nothing is done.
+- If the instruction has changed since the card was made, nothing is done. The card says so when something did not work.
+- If Grubbling is restarted while it works on your message, it goes on after the restart.
+- A slow AI model is no longer cut off after three minutes when it drafts for the chat or an MCP client.
 - Grubbling still cannot delete anything, change settings or switch a device from the chat.
 
 ### Grubbling can look up more in the chat (0.51.0)

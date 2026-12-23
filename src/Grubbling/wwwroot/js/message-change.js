@@ -57,8 +57,9 @@ async function send(actions, busyWords, request, reload) {
   } catch (error) {
     note.replaceWith(problemFrom(error));
     actions.querySelectorAll("button").forEach(item => { item.disabled = false; });
-    return;
   }
 
+  // Read again after a failure too: the answer may have been lost on the way while the change was made, or the card may have
+  // been answered on another device. The card is drawn again only when it has changed.
   reload();
 }

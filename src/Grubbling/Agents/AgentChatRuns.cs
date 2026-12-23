@@ -22,6 +22,9 @@ public sealed class AgentChatRuns(
     // Shown in the chat when the run ends without an answer. The problem is added after it.
     const string CouldNotAnswer = "I could not answer: ";
 
+    // How old a message without a reply may be and still get one after a restart.
+    static readonly TimeSpan ResumeLimit = TimeSpan.FromMinutes(30);
+
     const string StoppedReply = "Stopped.";
 
     const string NothingToAdd = "I have nothing to add.";
@@ -118,20 +121,39 @@ public sealed class AgentChatRuns(
         await ContinueAsync(all.FirstOrDefault()?.StartedUtc ?? DateTimeOffset.MinValue, ct);
     }
 
-    // It waits until every card is answered, so the user is not told about one change while deciding on the next.
+    // It waits until every card of the same run is answered and done, so the user is not told about one change while deciding
+    // on the next. A card from an earlier run that the user ignored does not hold it back.
     async Task ContinueAsync(DateTimeOffset lastRunUtc, CancellationToken ct)
     {
-        var waiting = await requests.ListPendingAsync(ct);
-        if (waiting.Any(request => MainAgent.Is(request.AgentId)))
-        {
-            return;
-        }
+        var now = timeProvider.GetUtcNow();
+        var changes = (await requests.ListAllAsync(ct)).Where(request => MainAgent.Is(request.AgentId)).ToList();
+        var open = changes
+            .Where(request => request.StatusAt(now) == AgentActionStatus.Pending || AgentActionStore.IsRunning(request))
+            .Select(request => request.RunId)
+            .ToHashSet();
 
-        var all = await requests.ListAllAsync(ct);
-        if (all.Any(request => MainAgent.Is(request.AgentId) && request.Status == AgentActionStatus.Approved && request.FinishedUtc > lastRunUtc))
+        if (changes.Any(request => request.Status == AgentActionStatus.Approved && request.FinishedUtc > lastRunUtc && !open.Contains(request.RunId)))
         {
             TryQueue(MainAgent.Id, ApprovedTrigger);
         }
+    }
+
+    // Called once at the start. A message or an approval from just before the app stopped still gets its reply. An older
+    // message does not: the user has moved on, and a run that stops the app must not start again for ever.
+    public async Task ResumeAsync(CancellationToken ct)
+    {
+        var since = timeProvider.GetUtcNow() - ResumeLimit;
+        var saved = await agents.ListAsync(ct);
+        foreach (var agentId in saved.Select(agent => agent.Id).Prepend(MainAgent.Id))
+        {
+            var last = (await messages.ListAsync(agentId, ct)).LastOrDefault();
+            if (last is not null && last.From == AgentMessageFrom.User && last.TimeUtc > since)
+            {
+                TryQueue(agentId);
+            }
+        }
+
+        await ContinueAfterApprovalAsync(ct);
     }
 
     static AgentMessageStep StepOf(AgentStep step)

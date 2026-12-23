@@ -12,6 +12,7 @@ public static class ChatChanges
     {
         ["create_instruction"] = ["text"],
         ["redraft_instruction"] = ["id", "text"],
+        ["answer_instruction"] = ["id", "answer"],
         ["activate_instruction"] = ["id"],
         ["pause_instruction"] = ["id"],
         ["clear_override"] = ["entityId"],

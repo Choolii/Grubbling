@@ -18,7 +18,8 @@ public sealed class AgentActionApprover(
     AgentChatRuns chats,
     ActionLog log,
     GrubblingSettings settings,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    ILogger<AgentActionApprover> logger)
 {
     public async Task<AgentActionReply> ApproveAsync(string id, CancellationToken ct)
     {
@@ -68,6 +69,12 @@ public sealed class AgentActionApprover(
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
             return "It took too long to answer. Look whether it was done before you try again.";
+        }
+        catch (Exception ex) when (MainAgent.Is(request.AgentId))
+        {
+            // The card must not say that it is still working. The log has the whole error.
+            logger.LogError(ex, "The change {Tool} from the chat failed.", request.Service);
+            return $"It did not work. {ex.Message}";
         }
     }
 

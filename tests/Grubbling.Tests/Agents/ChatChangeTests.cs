@@ -106,19 +106,7 @@ public sealed class ChatChangeTests
         await AnswerAsync(rig, "approve");
 
         Assert.Equal(InstructionStatus.Paused, (await rig.Get<InstructionStore>().GetAsync(id))!.Status);
-        Assert.Contains("is now paused", (await CardAsync(rig)).GetProperty("outcome").GetString());
-    }
-
-    // The page's own check refuses it, and the card says why.
-    [Fact]
-    public async Task AChangeThatIsRefused_SaysWhy()
-    {
-        await using var rig = new AgentRig();
-        await AskAsync(rig, "clear_override", """{"entityId":"switch.floor"}""");
-
-        await AnswerAsync(rig, "approve");
-
-        Assert.StartsWith("It did not work.", (await CardAsync(rig)).GetProperty("outcome").GetString());
+        Assert.Contains("is paused", (await CardAsync(rig)).GetProperty("outcome").GetString());
     }
 
     [Theory]

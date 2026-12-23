@@ -41,6 +41,7 @@ const WORDS = {
   suggest_instruction: "Suggesting an instruction",
   remember: "Updating its notes",
   create_instruction: "Asking to create an instruction",
+  answer_instruction: "Asking to answer an instruction's question",
   redraft_instruction: "Asking to rewrite an instruction",
   activate_instruction: "Asking to switch on an instruction",
   pause_instruction: "Asking to pause an instruction",

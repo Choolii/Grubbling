@@ -265,7 +265,7 @@ function logNodes(thread, data) {
 
   if (nodes.length === 0) {
     const hello = data.main
-      ? "Ask me anything about the home, such as \u201cWhy did the sauna not heat last night?\u201d I can ask the other agents too."
+      ? "Ask me anything about the home, such as \u201cWhy did the sauna not heat last night?\u201d I can also change things, such as pausing an instruction, when you approve it."
       : "No messages yet. Say hello.";
     nodes.push(element("p", "muted", hello));
   }
