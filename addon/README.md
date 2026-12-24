@@ -28,9 +28,20 @@ The Grubbling panel in the Home Assistant sidebar has eight tabs:
 
 ## Install or update
 
+Add `https://github.com/choolii/grubbling` as a repository in the add-on store, as the quick start in the
+[main README](../README.md) shows. Updates then show up in Home Assistant by themselves.
+
+## Build it yourself
+
+For trying your own changes. You need the .NET 10 SDK and PowerShell 7 on your computer, Windows, macOS or Linux. Home
+Assistant machines are often too small to build .NET, so the add-on is built on your computer and copied over. Home
+Assistant treats this local copy as another add-on than the one from the repository, with its own data.
+
 1. Build the app into this folder: `pwsh scripts/prepare-addon.ps1`, run from the repo root.
 2. Copy the whole `addon/` folder to Home Assistant's `/addons` folder as `/addons/grubbling`, for example with the
    Samba or SSH add-on. `scripts/deploy-addon.ps1 -Share <path to the addons share>` does steps 1 and 2.
+   If you copy by hand, remove the `image:` line from the copied `config.yaml`, or Home Assistant downloads the release
+   instead of building your code.
 3. In Home Assistant, open Settings → Add-ons → Add-on store, the menu, and Check for updates. Grubbling shows under
    local add-ons.
 4. Install and start it, or press Update after raising `version` in `config.yaml`. Open the Grubbling panel, or check

@@ -1,10 +1,11 @@
 name: Grubbling
 version: "0.52.0"
 slug: grubbling
-# Turned on at the first release. With it, Home Assistant pulls the image that .github/workflows/release.yml publishes
-# instead of building, so a user needs no .NET. Local installs copied with
-# scripts/deploy-addon.ps1 must not have this line, or Home Assistant would pull the release instead of the local build.
-# image: ghcr.io/choolii/grubbling-{arch}
+# Home Assistant pulls the image that .github/workflows/release.yml publishes instead of building, so a user needs no .NET.
+# The image is named by the version above, so main must only hold a version that has been released.
+# A local copy must not have this line, or Home Assistant would pull the release instead of the local build.
+# scripts/deploy-addon.ps1 removes it.
+image: ghcr.io/choolii/grubbling-{arch}
 # Minimum Home Assistant version. Rules are automations, and Grubbling sees their runs through the item_id that
 # automation_triggered carries since 2026.11 (seen working on 2026.11.0). Older versions would never report a run.
 homeassistant: "2026.11.0"

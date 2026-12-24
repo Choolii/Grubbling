@@ -1,6 +1,6 @@
 # Lets Home Assistant add this repository under Settings → Add-ons → Add-on store → Repositories.
-# The add-on itself is in addon/. Home Assistant can only install it from here once a release has published its image
-# (see .github/workflows/release.yml and the image line in addon/config.yaml).
+# The add-on itself is in addon/. Home Assistant downloads the image that .github/workflows/release.yml publishes
+# for the version in addon/config.yaml.
 name: Grubbling
 url: https://github.com/choolii/grubbling
 maintainer: Choolii

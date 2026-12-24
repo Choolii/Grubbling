@@ -42,17 +42,18 @@ To try the add-on in your own Home Assistant, see [addon/README.md](addon/README
 
 For the maintainer. A release is a version tag; `.github/workflows/release.yml` does the rest.
 
-1. Raise `version` in `addon/config.yaml`, and add a section to [CHANGELOG.md](CHANGELOG.md).
+Home Assistant reads `addon/config.yaml` from `main` and downloads the image named by its `version`. So a new version
+reaches `main` only when you release it.
+
+1. Raise `version` in `addon/config.yaml`, add a section to [CHANGELOG.md](CHANGELOG.md), and get it into `main`.
 2. Push a tag that names the release: `git tag v0.1.0-alpha` and `git push origin v0.1.0-alpha`. The workflow tests, builds
    the images `ghcr.io/choolii/grubbling-amd64` and `-aarch64`, and makes the GitHub release. The images get the add-on's
    version from step 1, not the tag. A tag with a dash becomes a pre-release.
 
-Once, before the first release:
+Once, with the first release:
 
-- Make both images public under the account's Packages on GitHub, so Home Assistant can pull them without a login.
-- Turn on the `image:` line in `addon/config.yaml`. From then on Home Assistant pulls the
-  image instead of building. `scripts/deploy-addon.ps1` drops that line from local copies, so a local test still builds
-  from your own code. With rsync, remove the line from the copied `config.yaml` yourself.
+- When the workflow has run, make both images public under the account's Packages on GitHub, so Home Assistant can pull
+  them without a login.
 - Turn on private vulnerability reporting under the repository's Settings → Security, which
   [SECURITY.md](SECURITY.md) points to.
 

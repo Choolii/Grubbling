@@ -22,9 +22,6 @@ release yet, and it has not been tried in many homes.
 **About the version number:** the add-on's version (such as 0.52.0) goes up with every build, so Home Assistant
 notices an update. It is not a release. Releases will be tagged and listed in [CHANGELOG.md](CHANGELOG.md).
 
-**Still to come:** an install that is just a repository URL in Home Assistant (no building). Until then you build
-the add-on yourself, as the quick start shows.
-
 ## The words it uses
 
 - **Instruction:** what you write, in your own words. It becomes a rule, a goal, an adjustment or an AI decision.
@@ -74,8 +71,7 @@ What is less tested:
 **Who it is for:** Home Assistant users who are comfortable with add-ons, have an electricity price sensor and devices
 worth shifting (a heat pump, a water heater, a dishwasher), and want to read and correct what an AI proposes.
 
-**Not for you yet** if you want a one-click install, or if a wrong action in your home would be a real problem. Keep
-dry run on until you trust what you see.
+**Not for you yet** if a wrong action in your home would be a real problem. Keep dry run on until you trust what you see.
 
 ## Requirements
 
@@ -90,20 +86,14 @@ To run it:
   learns how to read it once and shows you a preview.
 - **History on** (the recorder), so goals can see how long a device has already run.
 
-To build it, which is needed until there is a release:
-
-- **The .NET 10 SDK and PowerShell 7** on your computer, Windows, macOS or Linux. Home Assistant machines are often too
-  small to build .NET, so the add-on is built on your computer and copied over.
-
 ## Quick start
 
-1. **Build the add-on.** From the repo root, run `pwsh scripts/prepare-addon.ps1`.
-2. **Copy it to Home Assistant.** Copy the `addon/` folder to Home Assistant's `/addons` folder as
-   `/addons/grubbling`.
-   - On Windows, with the Samba add-on: `pwsh scripts/deploy-addon.ps1 -Share \\<your-ha>\addons` builds and copies.
-   - On macOS or Linux, with the SSH add-on: `rsync -a --delete addon/ root@<your-ha>:/addons/grubbling/`.
-3. **Install it.** In Home Assistant, open Settings → Add-ons → Add-on store, the menu, and Check for updates.
-   Grubbling shows under local add-ons. Install it and start it. A Grubbling panel appears in the sidebar.
+1. **Add the repository.** Press the button, or in Home Assistant open Settings → Add-ons → Add-on store, the menu,
+   Repositories, and add `https://github.com/choolii/grubbling`.
+
+   [![Add the Grubbling repository to your Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fchoolii%2Fgrubbling)
+2. **Install it.** Find Grubbling in the add-on store and press Install. Home Assistant downloads it ready built.
+3. **Start it.** A Grubbling panel appears in the sidebar.
 4. **Add an AI provider.** In the panel, open Settings → AI. Add the provider's address, model and key, and test it.
 5. **Leave dry run on.** The add-on option `dry_run` is on by default. Grubbling then plans everything and shows what
    it *would* do, but calls no device. Turn it off in the add-on's Configuration tab when you trust what you see.
@@ -116,7 +106,7 @@ For price plans, pick your sensor under Settings → Electricity price first. Fo
 such as a heat pump with its own thermometers, write a handbook under Settings → Handbooks. Settings → Get to know the home lets the
 AI look through your devices once and ask about what it cannot work out.
 
-More detail is in [addon/README.md](addon/README.md).
+More detail, and how to build the add-on from source, is in [addon/README.md](addon/README.md).
 
 ## Safety
 
