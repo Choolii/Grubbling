@@ -237,9 +237,10 @@ public static class AgentEndpoints
         return Results.Ok(AgentRunRow.ListOf(list, models));
     }
 
-    static async Task<IResult> GetRunAsync(string id, string runId, AgentStore agents, AgentRunStore runs, CancellationToken ct)
+    // Also for Grubbling itself, whose runs the chat opens to show what a step found.
+    static async Task<IResult> GetRunAsync(string id, string runId, AgentChatRuns chats, AgentRunStore runs, CancellationToken ct)
     {
-        if (await agents.GetAsync(id, ct) is null)
+        if (await chats.FindAsync(id, ct) is null)
         {
             return NoAgent(id);
         }

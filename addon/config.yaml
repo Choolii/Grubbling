@@ -1,5 +1,5 @@
 name: Grubbling
-version: "0.52.0"
+version: "0.53.0"
 slug: grubbling
 # Home Assistant pulls the image that .github/workflows/release.yml publishes instead of building, so a user needs no .NET.
 # The image is named by the version above, so main must only hold a version that has been released.

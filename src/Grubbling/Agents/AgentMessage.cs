@@ -18,6 +18,12 @@ public sealed record AgentMessage
     // True for a question the agent asked the user with ask_user. The chat shows it apart from an answer.
     public bool IsQuestion { get; init; }
 
+    // The answers the user can pick for a question. Empty when the user writes the answer.
+    public List<string> Choices { get; init; } = [];
+
+    // True when the user may pick more than one of the choices.
+    public bool PickSeveral { get; init; }
+
     // The run that wrote the message. Null for a message from the user.
     public string? RunId { get; init; }
 
@@ -28,8 +34,8 @@ public sealed record AgentMessage
     public DateTimeOffset? ReadUtc { get; init; }
 }
 
-// One tool the agent used for a reply. The arguments are cut short, and the run log has the rest.
-public sealed record AgentMessageStep(string Tool, string Arguments);
+// One tool the agent used for a reply. The arguments are cut short, and the run log has the rest, such as the tool's answer.
+public sealed record AgentMessageStep(string Tool, string Arguments, bool Failed = false);
 
 // Who wrote a chat message.
 public static class AgentMessageFrom
@@ -37,6 +43,9 @@ public static class AgentMessageFrom
     public const string User = "user";
 
     public const string Agent = "agent";
+
+    // Not a message: the place where the user started a new conversation (see AgentConversation).
+    public const string Mark = "mark";
 }
 
 // The limits of the chat. A message is short, and the newest ones are kept for each agent.

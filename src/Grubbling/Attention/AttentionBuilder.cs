@@ -100,7 +100,8 @@ public sealed class AttentionBuilder(
         return questions;
     }
 
-    // The messages come oldest first. A question counts until the user writes anything after it.
+    // The messages come oldest first. A question counts until the user writes anything after it, or starts a
+    // new conversation.
     static AgentMessage? UnansweredQuestion(List<AgentMessage> chat)
     {
         AgentMessage? open = null;
@@ -110,7 +111,7 @@ public sealed class AttentionBuilder(
             {
                 open = message;
             }
-            else if (message.From == AgentMessageFrom.User)
+            else if (message.From != AgentMessageFrom.Agent)
             {
                 open = null;
             }

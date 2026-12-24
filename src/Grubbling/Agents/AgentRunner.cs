@@ -158,7 +158,7 @@ public sealed class AgentRunner(
         return AgentPrompt.Build(agent, trigger, localNow, zone, memory, conversation, made, reviewed, changes);
     }
 
-    // What the agent looked up for the messages before this one. Only a chat run is given it.
+    // What the agent looked up for the messages before this one in the same conversation. Only a chat run is given it.
     async Task<List<ToolChatMessage>> EarlierAsync(Agent agent, string trigger, TimeZoneInfo zone, CancellationToken ct)
     {
         if (!AgentChatRuns.IsChat(trigger))
@@ -166,7 +166,9 @@ public sealed class AgentRunner(
             return [];
         }
 
-        return EarlierLookups.Messages(await runs.ListAsync(agent.Id, ct), zone);
+        var start = AgentConversation.StartOf(await messages.ListAsync(agent.Id, ct));
+        var inConversation = (await runs.ListAsync(agent.Id, ct)).Where(run => run.StartedUtc >= start);
+        return EarlierLookups.Messages(inConversation, zone);
     }
 
     // The runs a look back reads. Null for every other run.
@@ -213,7 +215,7 @@ public sealed class AgentRunner(
         }
 
         var all = await messages.ListAsync(agent.Id, ct);
-        return all.TakeLast(AgentPromptSections.ConversationLimit).ToList();
+        return AgentConversation.Current(all).TakeLast(AgentPromptSections.ConversationLimit).ToList();
     }
 
     // The agent's own model, or the drafting model when it has none. Null when that model is not set up.

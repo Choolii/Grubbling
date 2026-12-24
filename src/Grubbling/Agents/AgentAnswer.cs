@@ -25,6 +25,12 @@ public static class AgentAnswer
         return Json(new { error = message });
     }
 
+    // True for an answer that says the call did not work: an error from here, or one from an MCP tool (see McpApi).
+    public static bool IsError(string answer)
+    {
+        return answer.StartsWith("{\"error\":", StringComparison.Ordinal) || answer.StartsWith("{\"mcpError\":", StringComparison.Ordinal);
+    }
+
     public static string OutOfScope(string entityId)
     {
         return Error($"{entityId} is not in this agent's scope");

@@ -1,7 +1,9 @@
 // What an agent does in the chat: the live view while it works, and the folded list of steps under a reply.
 import { element } from "./dom.js";
 import { shortArguments } from "./agent-text.js";
-import { stepWords } from "./step-words.js";
+import { markdownNode } from "./markdown-node.js";
+import { fillStepDetails } from "./message-step-details.js";
+import { stepsTitle, stepWords } from "./step-words.js";
 
 // The live view: what the agent writes and each tool it uses, in order. Drawn again on every change.
 export function liveNode(name, live) {
@@ -21,32 +23,53 @@ export function liveNode(name, live) {
 
 function itemNode(item) {
   if (item.tool === null) {
-    return element("div", "bubble-text", item.text);
+    return markdownNode(item.text);
   }
 
-  return stepNode(item, item.done ? "live-step" : "live-step live-step-now");
-}
-
-function stepNode(step, className) {
-  const line = element("div", className);
-  line.append(element("span", "", stepWords(step.tool)));
-
-  const args = shortArguments(step.arguments);
-  if (args !== "" && args !== "{}") {
-    line.append(element("span", "live-step-args", args));
-  }
-
+  const line = element("div", item.done ? "live-step" : "live-step live-step-now");
+  line.append(...stepParts(item));
   return line;
 }
 
-// "4 steps" under a reply, which opens to show them. Null when the agent used no tools.
-export function stepsNode(steps) {
-  if (!steps || steps.length === 0) {
+function stepParts(step) {
+  const parts = [element("span", "", stepWords(step.tool))];
+  const args = shortArguments(step.arguments);
+  if (args !== "" && args !== "{}") {
+    parts.push(element("span", "live-step-args", args));
+  }
+
+  if (step.failed) {
+    parts.push(element("span", "live-step-failed", "did not work"));
+  }
+
+  return parts;
+}
+
+// "4 steps" under a reply, which opens to show them. Each step opens too, with what was asked and answered. Null when the
+// agent used no tools.
+export function stepsNode(agentId, message) {
+  if (message.steps.length === 0) {
     return null;
   }
 
   const details = element("details", "reply-steps");
-  details.append(element("summary", "", steps.length === 1 ? "1 step" : `${steps.length} steps`));
-  details.append(...steps.map(step => stepNode(step, "live-step")));
+  details.append(element("summary", "", stepsTitle(message.steps)));
+  details.append(...message.steps.map((step, index) => openStepNode(step, body => fillStepDetails(body, agentId, message.runId, index))));
   return details;
+}
+
+// The details are read when the step is opened for the first time.
+function openStepNode(step, fill) {
+  const node = element("details", "live-step");
+  const summary = element("summary");
+  summary.append(...stepParts(step));
+  const body = element("div", "step-details");
+  node.append(summary, body);
+  node.addEventListener("toggle", () => {
+    if (node.open && body.childElementCount === 0) {
+      fill(body);
+    }
+  });
+
+  return node;
 }

@@ -223,17 +223,23 @@ export function suggestionLine(suggestion) {
 }
 
 // The arguments of a step in short: the values only, with hours as "24 h". The text is JSON, but a text cut by the
-// run log is not, and then it is shown as it is.
+// run log is not, and then its values are picked out of the text.
 export function shortArguments(text) {
   const args = parseObject(text);
   if (!args) {
-    return text.trim();
+    return cutValues(text);
   }
 
   return Object.entries(args)
     .map(([name, value]) => valueWords(name, value))
     .filter(part => part !== "")
     .join(", ");
+}
+
+// The texts after each name in a cut JSON object, the last one without its end. Text of another kind is shown as it is.
+function cutValues(text) {
+  const values = [...text.matchAll(/"\w+":\s*"((?:[^"\\]|\\.)*)/g)].map(match => match[1].replace(/\\(.)/g, "$1"));
+  return values.length === 0 ? text.trim() : values.join(", ");
 }
 
 function parseObject(text) {

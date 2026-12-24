@@ -1,6 +1,7 @@
 // The chats on the left of the Messages tab: one row per agent, newest first, as the server sorts them.
 import { getJson } from "./api.js";
 import { chip, element, problemFrom } from "./dom.js";
+import { plainText } from "./markdown.js";
 import { avatarNode, moodOf } from "./message-avatar.js";
 import { formatWhen } from "./time.js";
 
@@ -71,10 +72,11 @@ export function previewWords(lastMessage, main) {
     return main ? "Ask what happened, or why" : "No messages yet";
   }
 
-  const text = lastMessage.text.replace(/\s+/g, " ").trim();
   if (lastMessage.from === "user") {
-    return `You: ${text}`;
+    return `You: ${lastMessage.text.replace(/\s+/g, " ").trim()}`;
   }
+
+  const text = plainText(lastMessage.text);
 
   return lastMessage.isQuestion ? `asks: ${text}` : text;
 }

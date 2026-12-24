@@ -1,0 +1,178 @@
+/* What is inside the chat's bubbles: an answer in Markdown, the steps that open, and the choices of a question. */
+
+/* ---------- Markdown ---------- */
+
+.markdown {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.markdown p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.markdown-heading {
+  font-weight: 600;
+}
+
+.markdown hr {
+  width: 100%;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--divider-color);
+}
+
+.markdown ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The marker stands beside the text, so a long item lines up under itself. */
+.markdown li {
+  display: flex;
+  gap: 8px;
+  margin-left: calc(var(--depth) * 20px);
+  white-space: pre-wrap;
+}
+
+.markdown-marker {
+  flex: none;
+}
+
+.markdown code,
+.markdown pre,
+.step-details pre {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+}
+
+/* The bubble is --soft already, so the card colour is what makes the code stand out. */
+.markdown code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--card-background-color);
+}
+
+.markdown pre,
+.step-details pre {
+  margin: 0;
+  padding: 8px;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: var(--card-background-color);
+}
+
+.markdown-table {
+  overflow-x: auto;
+}
+
+.markdown table {
+  border-collapse: collapse;
+}
+
+.markdown th,
+.markdown td {
+  padding: 4px 12px 4px 0;
+  border-bottom: 1px solid var(--divider-color);
+  overflow-wrap: normal;
+  text-align: left;
+  vertical-align: top;
+}
+
+/* ---------- The steps ---------- */
+
+.live-step summary {
+  cursor: pointer;
+}
+
+.live-step-failed {
+  color: color-mix(in srgb, var(--error-color) 75%, var(--strong));
+}
+
+.live-step-failed::before {
+  content: " · ";
+}
+
+.step-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 8px 14px;
+}
+
+.step-details pre {
+  max-height: 240px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+.step-label {
+  font-weight: 600;
+}
+
+/* ---------- The choices of a question ---------- */
+
+.choices {
+  display: flex;
+  max-width: 80%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.choices-question {
+  font-weight: 600;
+}
+
+.choices-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choices-row .button {
+  border: 1px solid var(--accent);
+  background: transparent;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.choices-row .button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.choices-hint {
+  color: var(--secondary-text-color);
+  font-size: 13px;
+}
+
+/* ---------- Conversations ---------- */
+
+.thread-mark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+  color: var(--secondary-text-color);
+  font-size: 13px;
+}
+
+.thread-mark::before,
+.thread-mark::after {
+  flex: 1;
+  border-top: 1px solid var(--divider-color);
+  content: "";
+}
+
+.thread-earlier {
+  flex: none;
+  align-self: center;
+}

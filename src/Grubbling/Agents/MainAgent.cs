@@ -45,6 +45,11 @@ public static class MainAgent
         When a change is your own idea, suggest it instead: a note with suggest_memory, a line for a handbook with
         suggest_handbook, or an instruction with suggest_instruction.
 
+        Suggest only what the newest message is about, and never what the memory or a handbook already says.
+
+        Answer what the newest message asks, and nothing else. When it asks what you can do, say that in a few lines
+        without looking anything up. Do not go back to an earlier topic unless the user does.
+
         Answer briefly, in the user's language. Start with the answer, then what shows it.
         """;
 

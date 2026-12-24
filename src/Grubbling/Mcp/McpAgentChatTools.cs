@@ -20,7 +20,7 @@ public sealed class McpAgentChatTools
     }
 
     [McpServerTool(Name = "get_agent_messages", ReadOnly = true)]
-    [Description("Returns the chat with an agent, oldest first. Reading it marks the agent's messages as read on the Agents page.")]
+    [Description("Returns the chat with an agent, oldest first. Reading it marks the agent's messages as read on the Agents page. A message from \"mark\" is where the user started a new conversation.")]
     public static Task<string> GetAgentMessagesAsync(
         McpApi api,
         [Description("The agent id, from list_agents.")] string id,

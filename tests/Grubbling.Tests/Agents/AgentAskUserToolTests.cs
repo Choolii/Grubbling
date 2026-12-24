@@ -78,6 +78,70 @@ public sealed class AgentAskUserToolTests
         Assert.Equal("text is needed: the question for the user.", answer.GetProperty("error").GetString());
     }
 
+    [Fact]
+    public async Task KeepsTheChoices()
+    {
+        await using var rig = new AgentRig();
+        var agent = AgentRig.WholeHomeAgent();
+
+        await RunArguments(rig, agent, new { text = Question, choices = new[] { " Hall ", "Bath" }, several = true });
+
+        var message = Assert.Single(await rig.Get<AgentMessageStore>().ListAsync(agent.Id));
+        Assert.Equal(["Hall", "Bath"], message.Choices);
+        Assert.True(message.PickSeveral);
+    }
+
+    // Some models send an empty list or null for what they leave out.
+    [Theory]
+    [InlineData("[]")]
+    [InlineData("null")]
+    public async Task NoChoices_IsAnOrdinaryQuestion(string choices)
+    {
+        await using var rig = new AgentRig();
+        var agent = AgentRig.WholeHomeAgent();
+
+        var answer = await RunArguments(rig, agent, new { text = Question, choices = JsonSerializer.Deserialize<JsonElement>(choices), several = true });
+
+        Assert.True(answer.GetProperty("asked").GetBoolean());
+        var message = Assert.Single(await rig.Get<AgentMessageStore>().ListAsync(agent.Id));
+        Assert.Empty(message.Choices);
+        Assert.False(message.PickSeveral);
+    }
+
+    [Theory]
+    [InlineData("\"Hall\"", "choices is a list of texts.")]
+    [InlineData("[\"Hall\"]", "choices has 2 to 6 answers, or is left out.")]
+    [InlineData("[\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\"]", "choices has 2 to 6 answers, or is left out.")]
+    [InlineData("[\"Hall\",\" \"]", "Each choice is 1 to 80 characters.")]
+    [InlineData("[\"Hall\",\"hall\"]", "The choices must differ.")]
+    public async Task RefusesChoicesThatCannotBeShown(string choices, string problem)
+    {
+        await using var rig = new AgentRig();
+        var agent = AgentRig.WholeHomeAgent();
+
+        var answer = await RunArguments(rig, agent, new { text = Question, choices = JsonSerializer.Deserialize<JsonElement>(choices) });
+
+        Assert.Equal(problem, answer.GetProperty("error").GetString());
+        Assert.Empty(await rig.Get<AgentMessageStore>().ListAsync(agent.Id));
+    }
+
+    [Fact]
+    public async Task RefusesALongQuestion_WithChoices()
+    {
+        await using var rig = new AgentRig();
+
+        var answer = await RunArguments(rig, AgentRig.WholeHomeAgent(), new { text = new string('x', 301), choices = new[] { "Yes", "No" } });
+
+        Assert.Equal("text is at most 300 characters when there are choices.", answer.GetProperty("error").GetString());
+    }
+
+    static async Task<JsonElement> RunArguments(AgentRig rig, Agent agent, object arguments)
+    {
+        var context = new AgentToolContext(agent, AgentRig.Zone, "run0001", false, new Dictionary<string, string>());
+        var answer = await rig.Tool("ask_user").RunAsync(JsonSerializer.SerializeToElement(arguments), context, CancellationToken.None);
+        return JsonSerializer.Deserialize<JsonElement>(answer);
+    }
+
     static Task<JsonElement> RunJson(AgentRig rig, string text, Agent agent, bool testRun = false)
     {
         return RunJsonInRun(rig, text, agent, "run0001", testRun);

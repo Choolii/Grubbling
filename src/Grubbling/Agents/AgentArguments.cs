@@ -25,6 +25,18 @@ public static class AgentArguments
         return value.TryGetInt32(out var number) ? number : null;
     }
 
+    // False when the value is missing or is not true.
+    public static bool IsTrue(JsonElement arguments, string name)
+    {
+        return TryProperty(arguments, name, out var value) && value.ValueKind == JsonValueKind.True;
+    }
+
+    // False when the value is missing or null.
+    public static bool Has(JsonElement arguments, string name)
+    {
+        return TryProperty(arguments, name, out var value) && value.ValueKind != JsonValueKind.Null;
+    }
+
     // The list of texts. Null when the value is not a list, or when one of its items is not text.
     public static List<string>? Strings(JsonElement arguments, string name)
     {

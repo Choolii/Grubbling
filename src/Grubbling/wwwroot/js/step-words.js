@@ -52,6 +52,13 @@ const WORDS = {
   ask_user: "Asking you"
 };
 
+// The line that opens the steps under a reply: "4 steps, 1 did not work".
+export function stepsTitle(steps) {
+  const count = steps.length === 1 ? "1 step" : `${steps.length} steps`;
+  const failed = steps.filter(step => step.failed).length;
+  return failed === 0 ? count : `${count}, ${failed} did not work`;
+}
+
 // A tool without words of its own shows its name, such as "Call service".
 export function stepWords(tool) {
   const plain = tool.replace(/_/g, " ");

@@ -159,7 +159,7 @@ public sealed class AgentLoop(LlmClient llm, AgentToolbox toolbox, TimeProvider 
         var started = Stopwatch.GetTimestamp();
         trail.Live?.StartStep(call.Name, call.ArgumentsJson);
         var answer = await RunToolAsync(call, context, ct);
-        trail.Live?.EndStep();
+        trail.Live?.EndStep(AgentAnswer.IsError(answer));
         var elapsed = Stopwatch.GetElapsedTime(started);
 
         trail.Steps.Add(new AgentStep(

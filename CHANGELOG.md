@@ -5,6 +5,15 @@ release gets a tag and a section here.
 
 ## Not released yet
 
+### The chat is easier to read and answer (0.53.0)
+
+- Answers in the chat show headings, lists, tables, bold text and code. A link shows its address as text and cannot be pressed.
+- An agent can ask a question with choices to press. You can always write your own answer instead.
+- Each step under an answer opens and shows what was asked for and what came back. A step that did not work says so. The
+  details are kept for the newest 30 runs of each agent.
+- **New chat** starts again: the agent no longer sees what was said before. It keeps its notes, and the earlier messages are
+  still there under **Show earlier messages**.
+
 ### Grubbling can make changes from the chat (0.52.0)
 
 - Ask Grubbling in the chat to create, rewrite, switch on or pause an instruction, end a manual override, make the day plan

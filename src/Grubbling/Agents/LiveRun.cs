@@ -76,11 +76,11 @@ public sealed class LiveRun
         }
     }
 
-    public void EndStep()
+    public void EndStep(bool failed = false)
     {
         lock (gate)
         {
-            items[^1] = items[^1] with { Done = true };
+            items[^1] = items[^1] with { Done = true, Failed = failed };
         }
     }
 
@@ -94,8 +94,9 @@ public sealed class LiveRun
     }
 }
 
-// One line of a live run: a text, or a tool with its arguments. A step is done when the tool has answered.
-public sealed record LiveItem(string? Text, string? Tool, string? Arguments, bool Done)
+// One line of a live run: a text, or a tool with its arguments. A step is done when the tool has answered,
+// and failed when the answer is an error.
+public sealed record LiveItem(string? Text, string? Tool, string? Arguments, bool Done, bool Failed = false)
 {
     public static LiveItem OfText(string text)
     {

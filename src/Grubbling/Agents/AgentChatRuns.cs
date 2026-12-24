@@ -158,7 +158,7 @@ public sealed class AgentChatRuns(
 
     static AgentMessageStep StepOf(AgentStep step)
     {
-        return new AgentMessageStep(step.Tool, AgentFormat.Cut(step.Arguments, LiveRun.ArgumentLimit));
+        return new AgentMessageStep(step.Tool, AgentFormat.Cut(step.Arguments, LiveRun.ArgumentLimit), AgentAnswer.IsError(step.Answer));
     }
 
     // The summary of a run that finished, what was written before the user stopped it, or the reason a run did not answer. Cut to the length of a message.

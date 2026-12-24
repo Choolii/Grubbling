@@ -11,6 +11,7 @@ public static class AgentChatEndpoints
         app.MapGet("/api/chats", ChatListAsync);
         app.MapGet("/api/agents/{id}/messages", MessagesAsync);
         app.MapPost("/api/agents/{id}/messages", SendAsync);
+        app.MapPost("/api/agents/{id}/conversations", StartConversationAsync);
 
         return app;
     }
@@ -149,6 +150,36 @@ public static class AgentChatEndpoints
         return Results.Accepted($"/api/agents/{agent.Id}/messages", MessageView.Of(message));
     }
 
+    // Marks where a new conversation starts. Refused while the agent works, since its reply would land in the new one.
+    static async Task<IResult> StartConversationAsync(
+        string id,
+        AgentMessageStore messages,
+        AgentChatRuns chats,
+        AgentQueue queue,
+        TimeProvider time,
+        CancellationToken ct)
+    {
+        var agent = await chats.FindAsync(id, ct);
+        if (agent is null)
+        {
+            return NoAgent(id);
+        }
+
+        if (queue.IsBusy(agent.Id))
+        {
+            return Results.Conflict(new { error = $"{agent.Name} is working. Wait for the answer, or press Stop first." });
+        }
+
+        // An empty conversation is new already, so a second press adds nothing.
+        var current = AgentConversation.Current(await messages.ListAsync(agent.Id, ct));
+        if (current.Count > 0)
+        {
+            await messages.AddAsync(AgentConversation.Mark(agent.Id, time.GetUtcNow()), ct);
+        }
+
+        return Results.NoContent();
+    }
+
     static IResult NoAgent(string id)
     {
         return Results.NotFound(new { error = $"No agent with id '{id}'." });
@@ -179,12 +210,12 @@ public sealed record ChatLastMessage(string From, string Text, DateTimeOffset Ti
 // Main is true for Grubbling itself, which has no profile page.
 public sealed record ConversationView(string AgentId, string Name, bool Busy, bool Main, List<MessageView> Messages, List<SuggestionView> Suggestions, List<ChatChangeView> Changes);
 
-// One message as the chat shows it.
-public sealed record MessageView(string Id, string From, string Text, DateTimeOffset TimeUtc, bool IsQuestion, string? RunId, List<AgentMessageStep> Steps)
+// One message as the chat shows it, or the mark where a new conversation starts.
+public sealed record MessageView(string Id, string From, string Text, DateTimeOffset TimeUtc, bool IsQuestion, List<string> Choices, bool PickSeveral, string? RunId, List<AgentMessageStep> Steps)
 {
     public static MessageView Of(AgentMessage message)
     {
-        return new MessageView(message.Id, message.From, message.Text, message.TimeUtc, message.IsQuestion, message.RunId, message.Steps);
+        return new MessageView(message.Id, message.From, message.Text, message.TimeUtc, message.IsQuestion, message.Choices, message.PickSeveral, message.RunId, message.Steps);
     }
 }
 

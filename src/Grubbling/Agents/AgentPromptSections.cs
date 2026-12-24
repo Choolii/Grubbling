@@ -91,7 +91,14 @@ public static class AgentPromptSections
 
     public static string Conversation(IReadOnlyList<AgentMessage> messages, TimeZoneInfo zone)
     {
-        var lines = messages.Select(message => $"[{AgentFormat.Local(message.TimeUtc, zone)}] {message.From}: {AgentFormat.Cut(message.Text, ConversationTextLimit)}");
+        var lines = messages.Select(message => MessageLine(message, zone));
         return "Conversation with the user (newest last):\n" + string.Join("\n", lines);
+    }
+
+    // A question is shown with its choices, so the agent knows what the user picked from.
+    static string MessageLine(AgentMessage message, TimeZoneInfo zone)
+    {
+        var line = $"[{AgentFormat.Local(message.TimeUtc, zone)}] {message.From}: {AgentFormat.Cut(message.Text, ConversationTextLimit)}";
+        return message.Choices.Count == 0 ? line : $"{line} (choices: {string.Join("; ", message.Choices)})";
     }
 }

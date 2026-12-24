@@ -3,13 +3,12 @@
 // polls what the agent does right now instead, more than once a second.
 import { getJson, postJson } from "./api.js";
 import { element, problemFrom } from "./dom.js";
-import { avatarNode, moodOf } from "./message-avatar.js";
+import { visibleChat } from "./conversation.js";
 import { messagesOnScreen, showInMain } from "./message-pane.js";
 import { countedBox } from "./message-controls.js";
-import { messageNode } from "./message-bubbles.js";
+import { headerNodes, logNodes } from "./message-log.js";
 import { liveNode } from "./message-steps.js";
-import { suggestionNode } from "./message-suggestion.js";
-import { changeNode, isRunning } from "./message-change.js";
+import { isRunning } from "./message-change.js";
 import { refreshChatList } from "./messages-list.js";
 import { refreshMessagesBadge } from "./tab-badge.js";
 
@@ -46,6 +45,7 @@ function newThread(agentId) {
     liveSignature: "",
     liveRow: null,
     signature: "",
+    showEarlier: false,
     pinned: true,
     lastCount: -1,
     sends: 0,
@@ -59,7 +59,7 @@ function newThread(agentId) {
 
   thread.input.addEventListener("input", () => updateSendButton(thread));
   thread.input.addEventListener("keydown", event => onComposerKey(event, thread));
-  thread.send.addEventListener("click", () => sendMessage(thread));
+  thread.send.addEventListener("click", () => sendWritten(thread));
   thread.stop.addEventListener("click", () => stopAgent(thread));
   return thread;
 }
@@ -229,72 +229,59 @@ function applyThread(thread, data) {
 }
 
 function drawThread(thread, data) {
-  thread.header.replaceChildren(...headerNodes(thread.agentId, data));
-  thread.log.replaceChildren(...logNodes(thread, data));
+  const chat = visibleChat(data, thread.showEarlier);
+  const actions = {
+    reload: () => loadThread(thread),
+    send: text => sendMessage(thread, text),
+    showEarlier: () => showEarlier(thread),
+    startNew: pressed => startNewChat(thread, pressed)
+  };
+
+  thread.liveRow = data.busy ? liveNode(data.name, thread.live) : null;
+  thread.liveSignature = JSON.stringify(thread.live);
+  thread.header.replaceChildren(...headerNodes(thread.agentId, chat, actions));
+  thread.log.replaceChildren(...logNodes(thread.agentId, chat, thread.liveRow, actions));
 }
 
-function headerNodes(agentId, data) {
-  const back = element("a", "back-link thread-back", "‹ Messages");
-  back.href = "#messages";
-
-  // Grubbling itself has no profile page: it is not an agent the user sets up.
-  const name = element(data.main ? "span" : "a", "thread-name", data.name);
-  if (!data.main) {
-    name.href = `#messages/${encodeURIComponent(agentId)}/profile`;
-  }
-
-  const status = data.busy
-    ? element("span", "thread-status thread-typing", "typing…")
-    : element("span", "thread-status", "");
-
-  const titles = element("div", "thread-titles");
-  titles.append(name, status);
-  const mood = moodOf({ busy: data.busy, lastMessage: data.messages.at(-1) });
-  return [back, avatarNode(data.name, mood), titles];
+// The earlier messages come in above, and the ones the user was reading stay where they are.
+function showEarlier(thread) {
+  const fromBottom = thread.log.scrollHeight - thread.log.scrollTop;
+  thread.showEarlier = true;
+  drawThread(thread, thread.data);
+  thread.log.scrollTop = thread.log.scrollHeight - fromBottom;
 }
 
-// The messages, the suggestions and the changes in the order they were made. The last two are cards, placed by their creation time.
-function logNodes(thread, data) {
-  const nodes = timelineNodes(thread, data);
-  thread.liveRow = null;
-  if (data.busy) {
-    thread.liveRow = liveNode(data.name, thread.live);
-    thread.liveSignature = JSON.stringify(thread.live);
-    nodes.push(thread.liveRow);
-  }
-
-  if (nodes.length === 0) {
-    const hello = data.main
-      ? "Ask me anything about the home, such as \u201cWhy did the sauna not heat last night?\u201d I can also change things, such as pausing an instruction, when you approve it."
-      : "No messages yet. Say hello.";
-    nodes.push(element("p", "muted", hello));
-  }
-
-  return nodes;
-}
-
-function timelineNodes(thread, data) {
-  const items = [
-    ...data.messages.map(message => ({ time: message.timeUtc, node: messageNode(message) })),
-    ...data.suggestions.map(suggestion => ({
-      time: suggestion.createdUtc,
-      node: suggestionNode(suggestion, () => loadThread(thread))
-    })),
-    ...data.changes.map(change => ({
-      time: change.createdUtc,
-      node: changeNode(change, () => loadThread(thread))
-    }))
-  ];
-
-  return items
-    .sort((first, second) => Date.parse(first.time) - Date.parse(second.time))
-    .map(item => item.node);
-}
-
-async function sendMessage(thread) {
-  const text = thread.input.value.trim();
-  if (text === "" || thread.data === null || thread.sending) {
+// The agent no longer sees what was said before. Nothing is deleted.
+async function startNewChat(thread, pressed) {
+  pressed.disabled = true;
+  thread.sendNotice.replaceChildren();
+  try {
+    await postJson(`api/agents/${encodeURIComponent(thread.agentId)}/conversations`);
+    thread.showEarlier = false;
+    thread.pinned = true;
+  } catch (error) {
+    pressed.disabled = false;
+    thread.sendNotice.replaceChildren(problemFrom(error));
     return;
+  }
+
+  if (isLive(thread)) {
+    loadThread(thread);
+    thread.input.focus();
+  }
+}
+
+function sendWritten(thread) {
+  const text = thread.input.value.trim();
+  if (text !== "") {
+    sendMessage(thread, text);
+  }
+}
+
+// Answers whether the message was sent. The user wrote it in the box or picked it with the choices of a question.
+async function sendMessage(thread, text) {
+  if (thread.data === null || thread.sending) {
+    return false;
   }
 
   thread.sends += 1;
@@ -306,10 +293,14 @@ async function sendMessage(thread) {
     if (current === thread) {
       acceptSent(thread, saved, text);
     }
+
+    return true;
   } catch (error) {
     if (current === thread) {
       thread.sendNotice.replaceChildren(problemFrom(error));
     }
+
+    return false;
   } finally {
     thread.sending = false;
     updateSendButton(thread);
@@ -334,7 +325,7 @@ function onComposerKey(event, thread) {
   }
 
   event.preventDefault();
-  sendMessage(thread);
+  sendWritten(thread);
 }
 
 function updateSendButton(thread) {
