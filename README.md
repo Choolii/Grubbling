@@ -16,11 +16,11 @@ and the heat pump warms the house before the expensive hours and is lowered duri
 
 ## Status: alpha, looking for testers
 
-Grubbling runs every day in one home, with real devices. That is milestone M7 in [PRODUCT.md](PRODUCT.md). There is no
-release yet, and it has not been tried in many homes.
+Grubbling runs every day in one home, with real devices. That is milestone M7 in [PRODUCT.md](PRODUCT.md). The
+first release is v0.1.0-alpha, and it has not been tried in many homes.
 
 **About the version number:** the add-on's version (such as 0.54.0) goes up with every build, so Home Assistant
-notices an update. It is not a release. Releases will be tagged and listed in [CHANGELOG.md](CHANGELOG.md).
+notices an update. It is not a release number. Releases are tagged and listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## The words it uses
 

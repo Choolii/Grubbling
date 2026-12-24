@@ -3,7 +3,12 @@
 The add-on's version goes up with every build, so Home Assistant notices an update. It is not a release number: each
 release gets a tag and a section here.
 
-## Not released yet
+## v0.1.0-alpha (add-on 0.54.0), 2026-12-25
+
+The first release. Home Assistant can now install Grubbling from GitHub, ready built. It is an alpha: it starts in dry run,
+so it shows what it would do and controls nothing until you turn dry run off.
+
+Everything below is part of it, newest first.
 
 ### The chat looks more like other AI assistants (0.54.0)
 
