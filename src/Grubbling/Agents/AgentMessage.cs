@@ -30,6 +30,9 @@ public sealed record AgentMessage
     // What the agent looked at before it answered, for the line under its reply. Empty for a message that used no tools.
     public List<AgentMessageStep> Steps { get; init; } = [];
 
+    // How long the agent worked on its reply. Null for a question, a message from the user, and a reply from before 0.54.
+    public int? WorkedSeconds { get; init; }
+
     // When the user has seen a message from the agent. Null while it is unread. A message from the user never has one.
     public DateTimeOffset? ReadUtc { get; init; }
 }

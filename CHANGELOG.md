@@ -5,6 +5,17 @@ release gets a tag and a section here.
 
 ## Not released yet
 
+### The chat looks more like other AI assistants (0.54.0)
+
+- An answer is plain text in a column that is easy to read, and only your own messages are in bubbles.
+- The steps stand above the answer, with how long the agent worked.
+- The box grows as you write. One round button sends, and stops the agent while it works.
+- Each message can be copied. A button takes you back to the newest message when you have scrolled up.
+- A new chat with Grubbling has questions to start with.
+- **Chats** lists your earlier chats, so you can open one and read it. It replaces **Show earlier messages**.
+- While the agent works you see what it does right now, and the steps it has finished are folded.
+- The steps of an answer show in words also when they are long, and Grubbling answers only your newest message.
+
 ### The chat is easier to read and answer (0.53.0)
 
 - Answers in the chat show headings, lists, tables, bold text and code. A link shows its address as text and cannot be pressed.

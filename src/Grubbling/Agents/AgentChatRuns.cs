@@ -85,7 +85,8 @@ public sealed class AgentChatRuns(
             Text = ReplyText(run, live),
             TimeUtc = timeProvider.GetUtcNow(),
             RunId = run.Id,
-            Steps = run.Steps.Select(StepOf).ToList()
+            Steps = run.Steps.Select(StepOf).ToList(),
+            WorkedSeconds = (int)Math.Round((run.FinishedUtc - run.StartedUtc).TotalSeconds)
         }, ct);
 
         return run;

@@ -211,11 +211,11 @@ public sealed record ChatLastMessage(string From, string Text, DateTimeOffset Ti
 public sealed record ConversationView(string AgentId, string Name, bool Busy, bool Main, List<MessageView> Messages, List<SuggestionView> Suggestions, List<ChatChangeView> Changes);
 
 // One message as the chat shows it, or the mark where a new conversation starts.
-public sealed record MessageView(string Id, string From, string Text, DateTimeOffset TimeUtc, bool IsQuestion, List<string> Choices, bool PickSeveral, string? RunId, List<AgentMessageStep> Steps)
+public sealed record MessageView(string Id, string From, string Text, DateTimeOffset TimeUtc, bool IsQuestion, List<string> Choices, bool PickSeveral, string? RunId, List<AgentMessageStep> Steps, int? WorkedSeconds)
 {
     public static MessageView Of(AgentMessage message)
     {
-        return new MessageView(message.Id, message.From, message.Text, message.TimeUtc, message.IsQuestion, message.Choices, message.PickSeveral, message.RunId, message.Steps);
+        return new MessageView(message.Id, message.From, message.Text, message.TimeUtc, message.IsQuestion, message.Choices, message.PickSeveral, message.RunId, message.Steps, message.WorkedSeconds);
     }
 }
 

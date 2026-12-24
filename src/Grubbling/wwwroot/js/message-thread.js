@@ -1,21 +1,21 @@
-// The chat with one agent: its header, the bubbles, and the box for a new message. While the chat is on screen it polls
+// The chat with one agent: its header, the messages, and the box for a new message. While the chat is on screen it polls
 // the thread: every 4 seconds while the user waits for an answer, and every 30 seconds otherwise. While the agent works, it
 // polls what the agent does right now instead, more than once a second.
 import { getJson, postJson } from "./api.js";
-import { element, problemFrom } from "./dom.js";
-import { visibleChat } from "./conversation.js";
+import { problemFrom } from "./dom.js";
+import { CURRENT, LIST, conversationList, visibleChat } from "./conversation.js";
 import { messagesOnScreen, showInMain } from "./message-pane.js";
-import { countedBox } from "./message-controls.js";
+import { historyNode } from "./message-history.js";
+import { buildPane } from "./message-layout.js";
 import { headerNodes, logNodes } from "./message-log.js";
 import { liveNode } from "./message-steps.js";
 import { isRunning } from "./message-change.js";
 import { refreshChatList } from "./messages-list.js";
 import { refreshMessagesBadge } from "./tab-badge.js";
 
-const LIVE_MS = 700;
+const LIVE_MS = 400;
 const FAST_MS = 4000;
 const SLOW_MS = 30000;
-const MAX_LENGTH = 2000;
 // How close to the bottom counts as "at the bottom", so the log keeps following the newest message.
 const NEAR_BOTTOM_PX = 40;
 
@@ -36,7 +36,12 @@ export function showThread(agentId) {
 }
 
 function newThread(agentId) {
-  const parts = buildPane();
+  const parts = buildPane({
+    send: () => sendWritten(thread),
+    stop: () => stopAgent(thread),
+    jump: () => jumpToNewest(thread),
+    showCurrent: () => openView(thread, CURRENT)
+  });
   const thread = {
     agentId,
     ...parts,
@@ -45,7 +50,10 @@ function newThread(agentId) {
     liveSignature: "",
     liveRow: null,
     signature: "",
-    showEarlier: false,
+    // The conversation on screen, or the list of them (see conversation.js).
+    view: CURRENT,
+    // Whether the user has opened the finished steps of the live view, which is drawn again all the time.
+    liveFold: { open: false },
     pinned: true,
     lastCount: -1,
     sends: 0,
@@ -53,38 +61,27 @@ function newThread(agentId) {
     timer: null
   };
 
-  thread.log.addEventListener("scroll", () => {
-    thread.pinned = isNearBottom(thread.log);
+  thread.log.addEventListener("scroll", () => followScroll(thread));
+
+  thread.input.addEventListener("input", () => {
+    updateSendButton(thread);
+    // The box may have grown over the newest message.
+    if (thread.pinned) {
+      jumpToNewest(thread);
+    }
   });
 
-  thread.input.addEventListener("input", () => updateSendButton(thread));
   thread.input.addEventListener("keydown", event => onComposerKey(event, thread));
-  thread.send.addEventListener("click", () => sendWritten(thread));
-  thread.stop.addEventListener("click", () => stopAgent(thread));
   return thread;
 }
 
-// The fixed parts of the chat. The header and the log are drawn again on each change, and the box stays as it is.
-function buildPane() {
-  const pane = element("div", "thread");
-  const header = element("div", "thread-header");
-  const loadNotice = element("div", "thread-notice");
-  const log = element("div", "thread-log");
-  const sendNotice = element("div", "thread-notice");
+function followScroll(thread) {
+  thread.pinned = isNearBottom(thread.log);
+  thread.jump.hidden = thread.pinned;
+}
 
-  const field = countedBox({ maxLength: MAX_LENGTH, placeholder: "Write a message", rows: 2 });
-  const send = element("button", "button button-filled", "Send");
-  send.type = "button";
-  send.disabled = true;
-
-  const composer = element("div", "thread-composer");
-  const stop = element("button", "button", "Stop");
-  stop.type = "button";
-  stop.hidden = true;
-
-  composer.append(field.wrap, stop, send);
-  pane.append(header, loadNotice, log, sendNotice, composer);
-  return { pane, header, loadNotice, log, sendNotice, input: field.box, stop, send };
+function jumpToNewest(thread) {
+  thread.log.scrollTop = thread.log.scrollHeight;
 }
 
 async function loadThread(thread) {
@@ -159,7 +156,7 @@ function applyLive(thread, live) {
   }
 
   const stick = thread.pinned;
-  const row = liveNode(thread.data.name, live);
+  const row = liveNode(thread.data.name, live, thread.liveFold);
   thread.liveSignature = signature;
   thread.liveRow.replaceWith(row);
   thread.liveRow = row;
@@ -180,7 +177,7 @@ async function stopAgent(thread) {
   }
 }
 
-// Shown only while there is a chat run to stop. A scheduled run of the agent is not stopped from here.
+// Shown only while there is a chat run to stop. It takes the place of the send button until the user writes something. A scheduled run of the agent is not stopped from here.
 function updateStopButton(thread) {
   const canStop = thread.data !== null && thread.data.busy && thread.live.canStop;
   if (canStop && thread.stop.hidden) {
@@ -188,6 +185,7 @@ function updateStopButton(thread) {
   }
 
   thread.stop.hidden = !canStop;
+  thread.send.hidden = canStop && thread.input.value.trim() === "";
 }
 
 // Four seconds while the user is waiting for an answer, thirty seconds otherwise.
@@ -229,26 +227,34 @@ function applyThread(thread, data) {
 }
 
 function drawThread(thread, data) {
-  const chat = visibleChat(data, thread.showEarlier);
+  const chat = visibleChat(data, thread.view);
+  const isList = thread.view === LIST;
   const actions = {
     reload: () => loadThread(thread),
     send: text => sendMessage(thread, text),
-    showEarlier: () => showEarlier(thread),
+    toggleList: () => openView(thread, isList ? CURRENT : LIST),
     startNew: pressed => startNewChat(thread, pressed)
   };
 
-  thread.liveRow = data.busy ? liveNode(data.name, thread.live) : null;
+  const showsLive = data.busy && chat.isCurrent && !isList;
+  thread.liveRow = showsLive ? liveNode(data.name, thread.live, thread.liveFold) : null;
   thread.liveSignature = JSON.stringify(thread.live);
-  thread.header.replaceChildren(...headerNodes(thread.agentId, chat, actions));
-  thread.log.replaceChildren(...logNodes(thread.agentId, chat, thread.liveRow, actions));
+  thread.header.replaceChildren(...headerNodes(thread.agentId, chat, isList, actions));
+  thread.log.replaceChildren(...(isList
+    ? [historyNode(conversationList(data.messages), id => openView(thread, id))]
+    : logNodes(thread.agentId, chat, thread.liveRow, actions)));
+
+  // Only the current chat can be written in. The agent does not see the earlier ones.
+  thread.composer.hidden = isList || !chat.isCurrent;
+  thread.readBar.hidden = !thread.composer.hidden;
 }
 
-// The earlier messages come in above, and the ones the user was reading stay where they are.
-function showEarlier(thread) {
-  const fromBottom = thread.log.scrollHeight - thread.log.scrollTop;
-  thread.showEarlier = true;
+// Another conversation, or the list of them. The current one opens at its end, and the others at their start.
+function openView(thread, view) {
+  thread.view = view;
   drawThread(thread, thread.data);
-  thread.log.scrollTop = thread.log.scrollHeight - fromBottom;
+  thread.log.scrollTop = view === CURRENT ? thread.log.scrollHeight : 0;
+  followScroll(thread);
 }
 
 // The agent no longer sees what was said before. Nothing is deleted.
@@ -257,7 +263,7 @@ async function startNewChat(thread, pressed) {
   thread.sendNotice.replaceChildren();
   try {
     await postJson(`api/agents/${encodeURIComponent(thread.agentId)}/conversations`);
-    thread.showEarlier = false;
+    thread.view = CURRENT;
     thread.pinned = true;
   } catch (error) {
     pressed.disabled = false;
@@ -315,6 +321,7 @@ function acceptSent(thread, saved, text) {
   }
 
   thread.pinned = true;
+  thread.liveFold.open = false;
   applyThread(thread, { ...thread.data, busy: true, messages: [...thread.data.messages, saved] });
   scheduleNext(thread);
 }
@@ -331,6 +338,7 @@ function onComposerKey(event, thread) {
 function updateSendButton(thread) {
   const empty = thread.input.value.trim() === "";
   thread.send.disabled = empty || thread.sending || thread.data === null;
+  updateStopButton(thread);
 }
 
 function isNearBottom(log) {

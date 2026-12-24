@@ -52,11 +52,16 @@ const WORDS = {
   ask_user: "Asking you"
 };
 
-// The line that opens the steps under a reply: "4 steps, 1 did not work".
-export function stepsTitle(steps) {
+// The line that opens the steps of a reply: "Worked for 12 s · 4 steps, 1 did not work". An older reply has no time.
+export function stepsTitle(steps, seconds = null) {
   const count = steps.length === 1 ? "1 step" : `${steps.length} steps`;
   const failed = steps.filter(step => step.failed).length;
-  return failed === 0 ? count : `${count}, ${failed} did not work`;
+  const words = failed === 0 ? count : `${count}, ${failed} did not work`;
+  return seconds === null ? words : `Worked for ${durationWords(seconds)} · ${words}`;
+}
+
+function durationWords(seconds) {
+  return seconds < 60 ? `${Math.max(seconds, 1)} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
 }
 
 // A tool without words of its own shows its name, such as "Call service".

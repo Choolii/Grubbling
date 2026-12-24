@@ -1,8 +1,11 @@
-/* One chat: its header, the bubbles, the box for a new message and the suggestion cards. */
+/* One chat: its header, the messages, the box for a new message and the suggestion cards. */
 
 /* ---------- The thread ---------- */
 
 .thread {
+  /* The messages and the box stand in a column of this width, so a line is not too long to read. */
+  --column: 760px;
+  --column-side: max(16px, calc((100% - var(--column)) / 2));
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -40,23 +43,37 @@
   text-decoration: underline;
 }
 
-.thread-status {
-  min-height: 16px;
-  color: var(--secondary-text-color);
-  font-size: 13px;
+.thread-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background: transparent;
+  font-weight: 500;
+}
+
+.thread-action[hidden] {
+  display: none;
+}
+
+.thread-action[aria-pressed="true"] {
+  background: var(--soft);
+}
+
+@media (max-width: 700px) {
+  .thread-action-label {
+    display: none;
+  }
+
+  /* The name gives way before the buttons do, so they stay on the same line. */
+  .thread-header {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
 }
 
 .thread-header .back-link {
   margin-bottom: 0;
-}
-
-.thread-status:empty {
-  display: none;
-}
-
-.thread-typing {
-  color: var(--accent);
-  font-style: italic;
 }
 
 .thread-notice:empty {
@@ -64,41 +81,42 @@
 }
 
 .thread-notice {
-  padding: 0 16px;
+  padding: 0 var(--column-side);
 }
 
-/* The bubbles scroll; the header and the box stay where they are. */
+/* The messages scroll; the header and the box stay where they are. */
 .thread-log {
   display: flex;
   flex: 1;
   flex-direction: column;
+  /* The line with the time under each message keeps them apart, also while it is not seen. */
   gap: 8px;
   min-height: 0;
-  padding: 12px 16px;
+  padding: 20px var(--column-side);
   overflow-y: auto;
+  scrollbar-width: thin;
   overscroll-behavior: contain;
 }
 
 .message {
   display: flex;
-  max-width: 80%;
   flex-direction: column;
 }
 
 .message-user {
+  max-width: 80%;
   align-self: flex-end;
   align-items: flex-end;
 }
 
 .message-agent {
-  align-self: flex-start;
-  align-items: flex-start;
+  align-self: stretch;
+  align-items: stretch;
 }
 
 .bubble {
   max-width: 100%;
-  padding: 8px 12px;
-  border-radius: var(--radius);
+  line-height: 1.55;
   overflow-wrap: anywhere;
 }
 
@@ -107,22 +125,18 @@
   white-space: pre-wrap;
 }
 
+/* Only the user's own words are in a bubble. An answer is plain text on the page. */
 .message-user .bubble {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.message-agent .bubble {
+  padding: 10px 16px;
+  border-radius: 18px;
   background: var(--soft);
-  color: var(--primary-text-color);
 }
 
 .bubble-thinking {
   color: var(--secondary-text-color);
-  font-style: italic;
 }
 
-/* What the agent does right now, line by line, and the folded steps under a reply. */
+/* What the agent does right now, line by line, and the folded steps above a reply. */
 .live-run {
   display: flex;
   flex-direction: column;
@@ -134,8 +148,26 @@
   font-size: 13px;
 }
 
-.live-step-now {
-  color: var(--accent);
+/* A light runs over the line that is going on right now. */
+@media (prefers-reduced-motion: no-preference) {
+  .live-step-now,
+  .bubble-thinking {
+    background: linear-gradient(90deg, var(--secondary-text-color) 40%, var(--bar-soft) 50%, var(--secondary-text-color) 60%);
+    background-size: 250% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: working 2s linear infinite;
+  }
+}
+
+@keyframes working {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
 }
 
 .live-step-args::before {
@@ -143,7 +175,7 @@
 }
 
 .reply-steps {
-  margin-top: 6px;
+  margin-bottom: 8px;
   color: var(--secondary-text-color);
   font-size: 13px;
 }
@@ -164,27 +196,52 @@
   font-weight: 600;
 }
 
+.message-foot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+}
+
 .message-time {
-  margin: 2px 4px 0;
   color: var(--secondary-text-color);
   font-size: 13px;
 }
 
-.thread-composer {
-  display: flex;
-  flex: none;
-  align-items: flex-end;
-  gap: 8px;
-  padding: 12px 16px;
-  padding-bottom: max(12px, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--divider-color);
+.copy-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--secondary-text-color);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
 }
 
-/* Level with the text box, not with the counter under it. */
-.thread-composer > .button {
-  margin-bottom: 21px;
+.copy-button:hover {
+  background: var(--soft);
 }
 
+/* With a mouse, the time and the copy button wait until the message is pointed at. The newest message always shows them. */
+@media (hover: hover) {
+  .message-foot {
+    opacity: 0;
+  }
+
+  .message:hover .message-foot,
+  .message:focus-within .message-foot,
+  .message:last-child .message-foot {
+    opacity: 1;
+  }
+}
+
+/* The box for a note, with its count (js/message-controls.js). */
 .counted-box {
   flex: 1;
   min-width: 0;
@@ -237,4 +294,9 @@
 
 .suggestion-card .suggestion-actions {
   justify-content: flex-start;
+}
+
+/* A card has no line with a copy button under it, so it keeps its own distance. */
+.suggestion-card + .message-time {
+  margin: 4px 0 12px;
 }

@@ -27,6 +27,7 @@ public sealed class AgentChatRunTests
         Assert.Equal(AgentMessageFrom.Agent, reply.From);
         Assert.Equal("The floor heating is off.", reply.Text);
         Assert.Equal(run.Id, reply.RunId);
+        Assert.Equal((int)(run.FinishedUtc - run.StartedUtc).TotalSeconds, reply.WorkedSeconds);
     }
 
     [Fact]

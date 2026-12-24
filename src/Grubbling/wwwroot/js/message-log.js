@@ -1,14 +1,16 @@
 // What the chat shows between its header and the box: the messages and the cards in the order they were made, what the
 // agent does right now, and the choices of a question that waits.
-import { button, element } from "./dom.js";
+import { element } from "./dom.js";
+import { iconNode } from "./icons.js";
 import { avatarNode, moodOf } from "./message-avatar.js";
 import { messageNode } from "./message-bubbles.js";
 import { changeNode } from "./message-change.js";
 import { choicesNode } from "./message-choices.js";
+import { helloNode } from "./message-hello.js";
 import { suggestionNode } from "./message-suggestion.js";
 
-// The actions are what the thread does when the user presses something: reload, send, showEarlier and startNew.
-export function headerNodes(agentId, chat, actions) {
+// The actions are what the thread does when the user presses something: reload, send, toggleList and startNew.
+export function headerNodes(agentId, chat, isList, actions) {
   const back = element("a", "back-link thread-back", "‹ Messages");
   back.href = "#messages";
 
@@ -18,42 +20,43 @@ export function headerNodes(agentId, chat, actions) {
     name.href = `#messages/${encodeURIComponent(agentId)}/profile`;
   }
 
-  const status = chat.busy
-    ? element("span", "thread-status thread-typing", "typing…")
-    : element("span", "thread-status", "");
-
   const titles = element("div", "thread-titles");
-  titles.append(name, status);
+  titles.append(name);
 
-  const startNew = button("New chat", () => actions.startNew(startNew));
+  const earlier = headerButton("history", "Chats", actions.toggleList);
+  earlier.title = "The earlier chats";
+  earlier.setAttribute("aria-pressed", String(isList));
+  earlier.hidden = !chat.hasEarlier;
+
+  const startNew = headerButton("new", "New chat", () => actions.startNew(startNew));
   startNew.title = "Start again without what was said before. The earlier messages are kept.";
   startNew.disabled = chat.busy || chat.isNew;
 
   const mood = moodOf({ busy: chat.busy, lastMessage: chat.messages.at(-1) });
-  return [back, avatarNode(chat.name, mood), titles, startNew];
+  return [back, avatarNode(chat.name, mood), titles, earlier, startNew];
+}
+
+// On a phone only the icon shows (see message-thread.css), so the label is also there for a screen reader.
+function headerButton(icon, label, onClick) {
+  const node = element("button", "button thread-action");
+  node.type = "button";
+  node.setAttribute("aria-label", label);
+  node.append(iconNode(icon), element("span", "thread-action-label", label));
+  node.addEventListener("click", onClick);
+  return node;
 }
 
 // The live row is null when the agent is not working.
 export function logNodes(agentId, chat, liveRow, actions) {
   const nodes = timelineNodes(agentId, chat, actions);
   if (nodes.length === 0 && liveRow === null) {
-    nodes.push(element("p", "muted", helloWords(chat.main)));
+    nodes.push(helloNode(chat, actions.send));
   }
 
-  if (chat.hasEarlier) {
-    const earlier = button("Show earlier messages", actions.showEarlier);
-    earlier.classList.add("thread-earlier");
-    nodes.unshift(earlier);
-  }
-
-  const last = liveRow ?? choicesNode(chat.messages, actions.send);
+  // A question in an earlier chat can no longer be answered.
+  const choices = chat.isCurrent ? choicesNode(chat.messages, actions.send) : null;
+  const last = liveRow ?? choices;
   return last === null ? nodes : [...nodes, last];
-}
-
-function helloWords(isMain) {
-  return isMain
-    ? "Ask me anything about the home, such as “Why did the sauna not heat last night?” I can also change things, such as pausing an instruction, when you approve it."
-    : "No messages yet. Say hello.";
 }
 
 // The suggestions and the changes are cards, placed by their creation time.

@@ -1,6 +1,7 @@
 // The Timeline part of History: one day of what Grubbling decided, did and noticed, with filters and a copy-as-text button.
 // It loads when the part is opened and when the day changes, so an open panel is not closed by a refresh.
 import { getJson, getText } from "./api.js";
+import { copyText } from "./copy-text.js";
 import { chip, element, problemFrom } from "./dom.js";
 import { loadDeviceNames, nameOf } from "./devices.js";
 import { dayKey, setHomeZone } from "./time.js";
@@ -189,29 +190,10 @@ async function copyAsText() {
   status.textContent = "Copying…";
   try {
     const text = await getText(`api/timeline/text?day=${view.day}`);
-    await writeClipboard(text);
+    await copyText(text);
     status.textContent = "Copied";
   } catch (error) {
     console.error(error);
     status.textContent = `Could not copy: ${error.message}`;
-  }
-}
-
-// The clipboard API is only there on secure pages. A plain page on the local network uses the older copy command.
-async function writeClipboard(text) {
-  if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(text);
-    return;
-  }
-
-  const field = element("textarea", "timeline-copy-field");
-  field.value = text;
-  document.body.append(field);
-  field.select();
-  const copied = document.execCommand("copy");
-  field.remove();
-
-  if (!copied) {
-    throw new Error("The browser did not allow copying.");
   }
 }

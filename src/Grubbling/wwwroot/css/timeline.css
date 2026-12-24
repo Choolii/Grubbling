@@ -38,7 +38,7 @@
 }
 
 /* The copy field is only used to copy on pages without the clipboard API. It stays off screen. */
-.timeline-copy-field {
+.copy-field {
   position: fixed;
   left: -9999px;
   top: 0;
