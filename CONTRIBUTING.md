@@ -46,9 +46,9 @@ Home Assistant reads `addon/config.yaml` from `main` and downloads the image nam
 reaches `main` only when you release it.
 
 1. Raise `version` in `addon/config.yaml`, add a section to [CHANGELOG.md](CHANGELOG.md), and get it into `main`.
-2. Push a tag that names the release: `git tag v0.1.0-alpha` and `git push origin v0.1.0-alpha`. The workflow tests, builds
-   the images `ghcr.io/choolii/grubbling-amd64` and `-aarch64`, and makes the GitHub release. The images get the add-on's
-   version from step 1, not the tag. A tag with a dash becomes a pre-release.
+2. Push a tag that names the release: `git tag v0.54.1` and `git push origin v0.54.1`. The workflow tests, builds
+   the images `ghcr.io/choolii/grubbling-amd64` and `-aarch64`, and makes the GitHub release. The tag must be
+   "v" and the version from step 1, or the workflow stops. Every version before 1.0 becomes a pre-release.
 
 Once, with the first release:
 

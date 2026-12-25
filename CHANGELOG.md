@@ -1,7 +1,12 @@
 # Changelog
 
-The add-on's version goes up with every build, so Home Assistant notices an update. It is not a release number: each
-release gets a tag and a section here.
+The add-on's version goes up with every build, so Home Assistant notices an update. A release has the same number as the
+add-on, with a tag and a section here. Not every version is released, so the numbers can skip.
+
+## 0.54.1, 2026-12-25
+
+- A release now has the same number as the add-on in Home Assistant.
+- The look through the home no longer says that it stopped before it finished, when it ended just as the page asked.
 
 ## v0.1.0-alpha (add-on 0.54.0), 2026-12-25
 

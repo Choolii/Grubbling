@@ -1,8 +1,8 @@
-# Publishes a release when a version tag such as v0.1.0 or v0.1.0-alpha is pushed. It builds the app, puts it in one image per
+# Publishes a release when a version tag such as v0.54.1 is pushed. It builds the app, puts it in one image per
 # architecture on ghcr.io, and makes a GitHub release. Home Assistant then pulls the image, so users never build .NET.
 #
-# The tag names the release. The image is named by the version in addon/config.yaml, because that is the one Home Assistant
-# asks for. The two differ: the add-on version goes up with every build, a release does not.
+# The tag is "v" and the version in addon/config.yaml, so a release and the add-on in Home Assistant always have the same
+# number. The workflow stops when they differ.
 name: Release
 
 on:
@@ -30,6 +30,10 @@ jobs:
           version=$(grep -E '^version:' addon/config.yaml | sed -E 's/version:[[:space:]]*"?([^"[:space:]]+)"?.*/\1/')
           if [ -z "$version" ]; then
             echo "No version found in addon/config.yaml."
+            exit 1
+          fi
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "The tag is $GITHUB_REF_NAME, but addon/config.yaml has version $version. The tag must be v$version."
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -82,9 +86,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # A tag with a dash, such as v0.1.0-alpha, is a pre-release.
+          # Grubbling is an alpha until 1.0, so every version before that is a pre-release.
           prerelease=""
-          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+          if [[ "$GITHUB_REF_NAME" == v0.* ]]; then
             prerelease="--prerelease"
           fi
-          gh release create "$GITHUB_REF_NAME" --title "Grubbling $GITHUB_REF_NAME (add-on ${{ steps.version.outputs.version }})" --generate-notes $prerelease
+          gh release create "$GITHUB_REF_NAME" --title "Grubbling ${{ steps.version.outputs.version }}" --generate-notes $prerelease
