@@ -113,9 +113,11 @@ public static class InventoryEndpoints
 
     static async Task<InventoryView> ViewAsync(InventoryStore store, InventoryGate gate, ProviderStore providers, CancellationToken ct)
     {
+        // Asked before and after the run is read. A run that ends in between would otherwise look like one that was cut off.
+        var busyBefore = gate.IsBusy;
         var run = await store.LoadAsync(ct);
         var aiReady = await providers.GetForJobAsync(AiJob.Inventory, ct) is not null;
-        return InventoryView.Of(run, aiReady, gate.IsBusy);
+        return InventoryView.Of(run, aiReady, busyBefore || gate.IsBusy);
     }
 
     // Each refusal has one status, so the page can show the reason in the card.
