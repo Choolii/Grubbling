@@ -1,18 +1,16 @@
-/* The crew: characters standing on a line. One row that scrolls sideways when it is wider than the screen. */
+/* The crew: characters standing on a line. They wrap to a new line when there is not room for everyone. */
 
 .home-crew {
   margin-bottom: 32px;
 }
 
-/* One row of equal columns. It fills the width, and scrolls when there is not room for everyone. */
+/* Equal columns with no gap between them, so those on the same row stand on one unbroken line. */
 .home-crew-list {
   display: grid;
-  grid-auto-columns: minmax(136px, 240px);
-  grid-auto-flow: column;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  row-gap: 16px;
   margin: 0;
   padding: 2px;
-  overflow-x: auto;
-  scrollbar-width: thin;
   list-style: none;
 }
 
@@ -67,17 +65,33 @@
   font-weight: 500;
 }
 
+/* On a phone the columns are narrow, three on most, so each one is centred and the line under the name gets more room. */
 @media (max-width: 600px) {
   .home-crew {
     margin-bottom: 24px;
   }
 
   .home-crew-list {
-    grid-auto-columns: 148px;
-    scroll-snap-type: x mandatory;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    row-gap: 8px;
   }
 
-  .home-crew-member {
-    scroll-snap-align: start;
+  .home-crew-stand {
+    justify-content: center;
+    padding-left: 0;
+  }
+
+  .home-crew-words {
+    padding: 8px 2px;
+    text-align: center;
+  }
+
+  .home-crew-name {
+    font-size: 14px;
+  }
+
+  .home-crew-line {
+    font-size: 13px;
+    -webkit-line-clamp: 3;
   }
 }
