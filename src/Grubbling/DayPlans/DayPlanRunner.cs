@@ -34,6 +34,7 @@ public sealed class DayPlanRunner(
     PlannerStatus goalPlans,
     SolarForecasts solarForecasts,
     ActionLog log,
+    RunStore runs,
     TimeProvider timeProvider)
 {
     // The reason of a plan the user asked for with the button.
@@ -169,8 +170,9 @@ public sealed class DayPlanRunner(
         var look = await daysAhead.LoadAsync(ct);
         var counts = await QuotaStatusReader.ReadAsync(quotas, active, zone, facts.NowUtc, ct);
         var solar = await SolarLeftAsync(zone, facts.NowUtc, ct);
+        var runRecords = await runs.ListAsync(ct);
         var input = DayPlanInputBuilder.Build(
-            facts.NowUtc, zone, prices, active, devices, recent, learned, happened, forecast, putBack, outdoor, models, home.Notes, last, look, counts, home.Handbooks, solar);
+            facts.NowUtc, zone, prices, active, devices, recent, learned, happened, forecast, putBack, outdoor, models, home.Notes, last, look, counts, home.Handbooks, solar, runRecords);
 
         var answer = await maker.WriteAsync(input, ct);
         if (answer.Plan is null)

@@ -64,6 +64,30 @@ public sealed class RunSwitcherTests
         Assert.Single(await LogAsync(rig, "It has run for 45 minutes, the longest run allowed."));
     }
 
+    // The day plan is told when code had to step in, so it can plan those runs itself. A planned run is not counted.
+    [Fact]
+    public async Task ASafetyRun_IsRemembered_ForADay()
+    {
+        await using var rig = await RigAsync(withPlan: false, cabin: "15.2");
+
+        await RunAsync(rig, PlannerRig.Utc(6, 11));
+        await RunAsync(rig, PlannerRig.Utc(6, 11, 45));
+        await RunAsync(rig, PlannerRig.Utc(6, 12, 30));
+
+        var record = Assert.Single(await rig.Get<RunStore>().ListAsync());
+        Assert.Equal([PlannerRig.Utc(6, 11), PlannerRig.Utc(6, 12, 30)], record.OwnStartsUtc);
+    }
+
+    [Fact]
+    public async Task APlannedRun_IsNotRememberedAsOneCodeStarted()
+    {
+        await using var rig = await RigAsync(withPlan: true);
+
+        await RunAsync(rig, PlannerRig.Utc(6, 11));
+
+        Assert.Empty(Assert.Single(await rig.Get<RunStore>().ListAsync()).OwnStartsUtc);
+    }
+
     [Fact]
     public async Task WarmEnough_WithNoRunPlanned_NothingIsCalled()
     {

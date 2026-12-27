@@ -3,6 +3,13 @@
 The add-on's version goes up with every build, so Home Assistant notices an update. It is not a release number: each
 release gets a tag and a section here.
 
+## Unreleased
+
+### A place that runs in turns is planned all day
+
+- The day plan is told when code had to start a heater by itself because the place got too cold, and is asked to plan
+  those runs ahead, in cheaper hours.
+
 ## v0.1.0-alpha (add-on 0.54.0), 2026-12-25
 
 The first release. Home Assistant can now install Grubbling from GitHub, ready built. It is an alpha: it starts in dry run,
