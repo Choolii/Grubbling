@@ -33,4 +33,7 @@ public sealed record ActionRequest
 
     // The second try of a call the device did not follow (see StateFollowThrough). It is checked again, but not tried a third time.
     public bool IsRetry { get; init; }
+
+    // Sent again because the device came back from unavailable. It does not wait for the device a second time.
+    public bool IsAfterReturn { get; init; }
 }

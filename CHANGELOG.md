@@ -5,6 +5,11 @@ release gets a tag and a section here.
 
 ## Unreleased
 
+### A device that was unavailable gets the call when it comes back
+
+- When a device is still unavailable after the second try, Grubbling sends the call again if the device comes back
+  within an hour, unless a newer call, a change by hand or a paused instruction says otherwise.
+
 ### A place that runs in turns is planned all day
 
 - The day plan is told when code had to start a heater by itself because the place got too cold, and is asked to plan
