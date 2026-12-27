@@ -5,6 +5,11 @@ release gets a tag and a section here.
 
 ## Unreleased
 
+### A slow model gets its full time for the day plan
+
+- The day plan waits as long as the AI provider's timeout under Settings (120 seconds unless you changed it), not a
+  fixed 90 seconds.
+
 ### Fewer day plans for a place that runs in turns
 
 - A watch on the sensor of a place heated in runs lies at least 1 degree under its floor, so normal heating no longer
