@@ -2,13 +2,13 @@ import { element } from "./dom.js";
 import { countText, kwhText, moneyText } from "./economy-format.js";
 import { table } from "./economy-tables.js";
 
-// The adjusted devices with an energy sensor: their energy, what it cost, and how well the use was timed. The devices
-// without a sensor are named under the table, because they have no figure.
+// The adjusted devices with an energy figure: their energy, what it cost, and how well the use was timed. A switch with no
+// energy sensor is estimated from its power. The devices with no figure are named under the table.
 export function fillAdjustments(adjustments, currency) {
   const body = document.getElementById("economy-adjustments");
   const nodes = [];
   if (adjustments.perAdjustment.length === 0) {
-    nodes.push(element("p", "muted", "No adjusted device with an energy sensor has a day in this period yet."));
+    nodes.push(element("p", "muted", "No adjusted device with an energy figure has a day in this period yet."));
   } else {
     nodes.push(table(HEADERS, adjustments.perAdjustment.map(row => rowCells(row, currency))));
   }
@@ -24,7 +24,7 @@ const HEADERS = ["Name", "Days", "kWh", "Cost", "At day-average price", "Timing 
 
 function rowCells(row, currency) {
   return [
-    row.name,
+    row.estimated ? `${row.name} (estimated)` : row.name,
     countText(row.days),
     kwhText(row.kwh),
     moneyText(row.cost, currency, "unknown"),
@@ -34,5 +34,5 @@ function rowCells(row, currency) {
 }
 
 function withoutSensorText(names) {
-  return `No energy sensor: ${names.join(", ")}. Add one under Devices to get a figure.`;
+  return `Not counted: ${names.join(", ")}. Add an energy sensor under Settings → Devices, or for a switch that runs in turns, its power in kW.`;
 }

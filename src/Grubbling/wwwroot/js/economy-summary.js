@@ -9,8 +9,8 @@ export function fillSummary(economy) {
   const { currency } = economy;
 
   body.replaceChildren(
-    stat("Net", moneyText(economy.net, currency, "unknown"), "Goals saved plus the timing of adjusted devices, minus the AI cost."),
-    stat("Goals saved", moneyText(economy.goals.saved, currency, "no figure yet")),
+    stat("Net", moneyText(economy.net, currency, "unknown"), netNote(economy.adjustments.withoutSensor.length)),
+    stat("Goals saved", moneyText(economy.goals.saved, currency, economy.goals.checks === 0 ? "no goal has run" : "no figure yet")),
     stat(
       "Timing of adjusted devices",
       moneyText(economy.adjustments.moved, currency, "no figure yet"),
@@ -20,6 +20,17 @@ export function fillSummary(economy) {
     stat("AI calls", `${countText(ai.calls)} (${countText(ai.failed)} failed)`),
     stat("Tokens", `${countText(ai.promptTokens)} in · ${countText(ai.completionTokens)} out`)
   );
+}
+
+// Says what the net leaves out, so a small number is not read as all that Grubbling did.
+function netNote(notCounted) {
+  const note = "Goals saved plus the timing of adjusted devices, minus the AI cost.";
+  if (notCounted === 0) {
+    return note;
+  }
+
+  const devices = notCounted === 1 ? "1 adjustment is" : `${notCounted} adjustments are`;
+  return `${note} ${devices} not counted, see below.`;
 }
 
 // A figure that starts with a digit or a minus sign is big. A sentence, such as why it is unknown, stays in text size.

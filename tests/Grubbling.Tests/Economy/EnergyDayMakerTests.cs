@@ -22,6 +22,25 @@ public sealed class EnergyDayMakerTests
         Assert.Equal(5m, figures!.Kwh);
     }
 
+    // A 2 kW switch on from 01:30 to 03:00 used 3 kWh. It was already on before the day began, which is not counted.
+    [Fact]
+    public void ASwitch_IsEstimatedFromTheTimeItWasOn()
+    {
+        var history = History(("on", At(-2)), ("off", At(0)), ("on", At(1).AddMinutes(30)), ("off", At(3)));
+
+        var figures = EnergyDayMaker.FromOnTime(history, 2m, DayStart, DayEnd, []);
+
+        Assert.Equal(3m, figures!.Kwh);
+    }
+
+    [Fact]
+    public void ASwitchThatWasNeverSeen_HasNoEstimate()
+    {
+        var history = History(("unavailable", At(1)));
+
+        Assert.Null(EnergyDayMaker.FromOnTime(history, 2m, DayStart, DayEnd, []));
+    }
+
     [Fact]
     public void CounterThatResets_CountsTheNewValueAsTheRise()
     {

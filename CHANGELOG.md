@@ -5,6 +5,12 @@ release gets a tag and a section here.
 
 ## Unreleased
 
+### Economy counts switches without an energy sensor, and says what it leaves out
+
+- A switch that runs in turns or waits for cheap hours, and has its power in kW but no energy sensor, is estimated from
+  the time it was on. It is marked as estimated.
+- The net says how many adjustments are not counted, and **Goals saved** says when no goal has run.
+
 ### Home says when your agents wait for you
 
 - A line at the top of Home says how many requests and suggestions from the agents wait, and goes to their card.
