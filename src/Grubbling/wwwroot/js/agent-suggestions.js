@@ -17,6 +17,7 @@ export async function showSuggestionsCard() {
   try {
     const [waiting, suggestions] = await Promise.all([loadWaitingActions(), loadSuggestions()]);
     card.hidden = waiting.length + suggestions.length === 0;
+    showJump(card, waiting.length + suggestions.length);
     const disableRequests = waiting.filter(action => action.service === "grubbling.disable_entity");
     const otherRequests = waiting.filter(action => action.service !== "grubbling.disable_entity");
     const disableList = disableRequests.length ? [disableRequestList(disableRequests)] : [];
@@ -24,7 +25,16 @@ export async function showSuggestionsCard() {
   } catch (error) {
     console.error(error);
     card.hidden = true;
+    showJump(card, 0);
   }
+}
+
+// The card sits under the plan, where it is easy to miss. A button at the top says how many wait, and goes to it.
+function showJump(card, count) {
+  const jump = document.getElementById("suggestions-jump");
+  jump.hidden = count === 0;
+  jump.textContent = count === 1 ? "1 thing from your agents waits for you ↓" : `${count} things from your agents wait for you ↓`;
+  jump.onclick = () => card.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function disableRequestList(requests) {

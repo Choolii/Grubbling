@@ -5,6 +5,10 @@ release gets a tag and a section here.
 
 ## Unreleased
 
+### Home says when your agents wait for you
+
+- A line at the top of Home says how many requests and suggestions from the agents wait, and goes to their card.
+
 ### A device that was unavailable gets the call when it comes back
 
 - When a device is still unavailable after the second try, Grubbling sends the call again if the device comes back
