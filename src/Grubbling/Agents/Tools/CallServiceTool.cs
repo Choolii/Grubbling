@@ -24,7 +24,7 @@ public sealed class CallServiceTool(AgentStore agents, DeviceLookup devices, Ser
             "entityId": { "type": "string", "description": "The device, such as climate.sauna" },
             "service": { "type": "string", "description": "The service, such as climate.set_temperature" },
             "data": { "type": "object", "description": "Optional, such as {\"temperature\": 21}" },
-            "reason": { "type": "string", "description": "Why, in one sentence, at most 200 characters" }
+            "reason": { "type": "string", "description": "Why, in one English sentence, at most 200 characters" }
           },
           "required": ["entityId", "service", "reason"]
         }

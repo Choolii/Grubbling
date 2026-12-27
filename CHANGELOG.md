@@ -5,6 +5,13 @@ release gets a tag and a section here.
 
 ## Unreleased
 
+### The log is in English
+
+- What the AI writes into the log is now in English, like the rest of the log: the day plan and the coming days, the
+  agents' notes, notifications and reasons, and the description of a learned price sensor.
+- The chat and the questions about an instruction are still in your language, and names and texts you wrote stay as
+  they are. Entries already in the log are not translated.
+
 ### A slow model gets its full time for the day plan
 
 - The day plan waits as long as the AI provider's timeout under Settings (120 seconds unless you changed it), not a

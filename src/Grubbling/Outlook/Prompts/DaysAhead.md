@@ -34,7 +34,8 @@ day, so say clearly which days look cheap and which look expensive, and how sure
 
 ## Language
 
-Write the summary and the notes in the language of the adjustments' "intent". Keep numbers as plain figures.
+Write the summary and the notes in English, whatever language the adjustments' "intent" is in: the summary is written
+to the log, which is in English. Keep names of devices and rooms as they are. Keep numbers as plain figures.
 
 ## Answer format
 

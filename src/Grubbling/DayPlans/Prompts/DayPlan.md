@@ -209,8 +209,9 @@ Leave them out on a flat day.
 
 ## Language
 
-Write the outlook and the reasons in the language of the adjustments' "text". Keep numbers as plain figures, with
-the unit of the price or the setting.
+Write the outlook and the reasons in English, whatever language the adjustments' "text" is in: they are written to
+the log, which is in English. Keep names of devices and rooms as they are. Keep numbers as plain figures, with the unit
+of the price or the setting.
 
 ## Answer format
 
