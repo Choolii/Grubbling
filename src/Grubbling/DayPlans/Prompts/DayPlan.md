@@ -132,7 +132,8 @@ the run, so give it the temperature you aim for as its "value".
   price. That is an emergency net, not a part of your plan. "runs.startedByCode" lists when it had to in the last day:
   plan runs that are close enough together, and early enough, that it does not happen again. The times between them show
   how fast the place cools.
-- Put a watch on the sensor a little above "guardBelow", so a cold spell makes a new plan.
+- The place goes up and down between the runs, so do not watch for that. A watch on its sensor is for a real fall, such
+  as a heater that does not heat. Code puts its "below" at least 1 degree under "guardBelow".
 - When "guardAbove" is set, code ends a run as soon as "runs.temperature" is over it, and starts no run while it is.
   Plan the runs to keep the place between "guardBelow" and "guardAbove".
 

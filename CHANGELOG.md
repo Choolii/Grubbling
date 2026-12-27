@@ -5,6 +5,11 @@ release gets a tag and a section here.
 
 ## Unreleased
 
+### Fewer day plans for a place that runs in turns
+
+- A watch on the sensor of a place heated in runs lies at least 1 degree under its floor, so normal heating no longer
+  makes a new day plan each time the temperature passes the floor.
+
 ### Economy counts switches without an energy sensor, and says what it leaves out
 
 - A switch that runs in turns or waits for cheap hours, and has its power in kW but no energy sensor, is estimated from
