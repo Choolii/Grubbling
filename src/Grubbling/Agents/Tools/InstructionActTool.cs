@@ -21,7 +21,7 @@ public abstract class InstructionActTool(AgentStore agents, InstructionStore ins
           "type": "object",
           "properties": {
             "instructionId": { "type": "string", "description": "The id of the instruction, from the ones you may pause or resume" },
-            "reason": { "type": "string", "description": "Why, in one sentence, at most 200 characters" }
+            "reason": { "type": "string", "description": "Why, in one English sentence, at most 200 characters" }
           },
           "required": ["instructionId", "reason"]
         }

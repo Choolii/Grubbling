@@ -30,8 +30,8 @@ public sealed class NotifyTool(HomeAssistantClient homeAssistant, ActionLog log,
         {
           "type": "object",
           "properties": {
-            "title": { "type": "string", "description": "At most 60 characters" },
-            "message": { "type": "string", "description": "At most 500 characters" }
+            "title": { "type": "string", "description": "In English, at most 60 characters" },
+            "message": { "type": "string", "description": "In English, at most 500 characters" }
           },
           "required": ["title", "message"]
         }
