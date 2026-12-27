@@ -72,6 +72,58 @@ public sealed class StateFollowThroughTests
     }
 
     [Fact]
+    public async Task AnUnavailableDevice_GetsTheCallAgain_WhenItComesBack()
+    {
+        using var folder = new TempDirectory();
+        var rig = new ExecutorRig(folder);
+        await TryTwiceWhileUnavailableAsync(rig);
+
+        SetFloorHeat(rig, "off");
+        await rig.FollowThrough.CheckAsync(Later.AddMinutes(30), CancellationToken.None);
+
+        Assert.Equal([TurnOn, TurnOn, TurnOn], rig.ServiceCalls());
+        Assert.Contains(await WarningsAsync(rig), entry => entry.Message.EndsWith("Grubbling tries again if it comes back within an hour."));
+    }
+
+    [Fact]
+    public async Task ADeviceThatComesBackTooLate_IsLeftAlone()
+    {
+        using var folder = new TempDirectory();
+        var rig = new ExecutorRig(folder);
+        await TryTwiceWhileUnavailableAsync(rig);
+
+        SetFloorHeat(rig, "off");
+        await rig.FollowThrough.CheckAsync(Later.AddHours(2), CancellationToken.None);
+
+        Assert.Equal([TurnOn, TurnOn], rig.ServiceCalls());
+    }
+
+    // A newer call says what the device should do now, so the older one is not sent after it.
+    [Fact]
+    public async Task ANewerCall_ReplacesTheOneThatWaits()
+    {
+        using var folder = new TempDirectory();
+        var rig = new ExecutorRig(folder);
+        var id = await TryTwiceWhileUnavailableAsync(rig);
+        await rig.Runner.RunAsync(ExecutorRig.Request(id) with { Service = "switch.turn_off" }, CancellationToken.None);
+
+        SetFloorHeat(rig, "off");
+        await rig.FollowThrough.CheckAsync(Later.AddMinutes(30), CancellationToken.None);
+
+        Assert.Equal(3, rig.ServiceCalls().Count);
+    }
+
+    static async Task<string> TryTwiceWhileUnavailableAsync(ExecutorRig rig)
+    {
+        var id = await rig.SaveInstructionAsync();
+        await rig.Runner.RunAsync(ExecutorRig.Request(id), CancellationToken.None);
+        SetFloorHeat(rig, "unavailable");
+        await rig.FollowThrough.CheckAsync(Later, CancellationToken.None);
+        await rig.FollowThrough.CheckAsync(Later + StateFollowThrough.Delay, CancellationToken.None);
+        return id;
+    }
+
+    [Fact]
     public async Task NothingIsChecked_BeforeItsTime()
     {
         using var folder = new TempDirectory();

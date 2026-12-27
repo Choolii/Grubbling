@@ -101,13 +101,16 @@ public sealed record QuotaFacts(
 // The limits of a device that runs in turns, and whether it is on now. CheapMaxMinutes is null when a cheap stretch
 // allows no longer run. RestMinutes is the pause code keeps between two runs. Temperature is the average of the guard
 // sensors that have a reading, the one number code compares with the floor and the ceiling; null when none has.
+// StartedByCode is when, in the last day, code had to start a run because no planned one kept the place warm, local
+// "yyyy-MM-dd HH:mm". Left out when it never had to.
 public sealed record RunFacts(
     string OnMode,
     int MaxMinutes,
     int? CheapMaxMinutes,
     int RestMinutes,
     bool IsOn,
-    decimal? Temperature = null);
+    decimal? Temperature = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] List<string>? StartedByCode = null);
 
 // A temperature sensor and its reading now. Value is null when the sensor has no number at the moment. Updated is when it
 // last reported, local "yyyy-MM-dd HH:mm", null when not known. Stale is true when that is long ago, such as a sensor with

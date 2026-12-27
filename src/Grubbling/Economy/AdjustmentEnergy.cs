@@ -1,9 +1,19 @@
+using Grubbling.Rules;
+
 namespace Grubbling.Economy;
 
 // What the adjusted devices' energy cost over some days, and how well its use was timed (see EnergyDayMaker), per
 // adjustment and in total. A day whose prices had gaps counts its kWh but not its cost. Pure.
 public static class AdjustmentEnergy
 {
+    // A switch that runs in turns or waits for cheap hours draws its power while it is on, so its energy can be estimated.
+    // A switch that is on when it is expensive only tells the home to use less, so its own time on says nothing.
+    public static bool CanEstimate(Adjustment adjustment)
+    {
+        var domain = adjustment.EntityId?.Split('.')[0];
+        return domain is "switch" or "input_boolean" && (adjustment.Runs is not null || adjustment.Quota is not null);
+    }
+
     public static AdjustmentEnergyView Of(List<EnergyDay> days, Dictionary<string, string> names, List<string> withoutSensor)
     {
         var rows = days
@@ -20,7 +30,8 @@ public static class AdjustmentEnergy
     {
         var (cost, average) = Costs(days);
         var name = names.GetValueOrDefault(instructionId) ?? instructionId;
-        return new AdjustmentEnergyRow(instructionId, name, days[0].EntityId, days.Sum(day => day.Kwh), cost, average, MovedOf(cost, average), days.Count);
+        return new AdjustmentEnergyRow(instructionId, name, days[0].EntityId, days.Sum(day => day.Kwh), cost, average, MovedOf(cost, average), days.Count,
+            days.Any(day => day.Estimated));
     }
 
     // Only the days with prices. Null when no day had them.
@@ -60,4 +71,5 @@ public sealed record AdjustmentEnergyRow(
     decimal? Cost,
     decimal? AverageCost,
     decimal? Moved,
-    int Days);
+    int Days,
+    bool Estimated = false);

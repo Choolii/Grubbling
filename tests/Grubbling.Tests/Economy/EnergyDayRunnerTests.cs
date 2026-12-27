@@ -42,6 +42,24 @@ public sealed class EnergyDayRunnerTests
         Assert.Equal(2m, again.Kwh);
     }
 
+    [Fact]
+    public async Task ASwitchWithoutAnEnergySensor_IsEstimatedFromItsPower()
+    {
+        await using var rig = new PlannerRig();
+        await rig.Get<HomeStore>().SaveProfileAsync(new DeviceProfile { EntityId = "switch.heater", PowerKw = 0.8m });
+        var instruction = HeatPumpAdjustment();
+        instruction.Adjustment!.EntityId = "switch.heater";
+        instruction.Adjustment.Runs = new AdjustmentRuns { OnMode = "on", MaxMinutes = 45 };
+        await rig.Get<InstructionStore>().SaveAsync(instruction);
+        rig.SetHistory(History(("on", Utc(5, 1)), ("off", Utc(5, 3))));
+
+        await RunAsync(rig);
+
+        var day = Assert.Single(await rig.Get<EnergyDayStore>().ListAsync());
+        Assert.Equal(1.6m, day.Kwh);
+        Assert.True(day.Estimated);
+    }
+
     static Task RunAsync(PlannerRig rig)
     {
         return rig.Get<EnergyDayRunner>().RunDueAsync(StockholmZone, "SEK/kWh", default);

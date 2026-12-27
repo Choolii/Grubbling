@@ -38,7 +38,8 @@ public static class DayPlanInputBuilder
         DaysAhead? daysAhead = null,
         Dictionary<string, QuotaStatus>? quotas = null,
         List<Handbook>? handbooks = null,
-        SolarInput? solar = null)
+        SolarInput? solar = null,
+        List<RunRecord>? runRecords = null)
     {
         var today = PriceTime.DateOf(nowUtc, zone);
         var days = DayPlanPrices.Days(prices, zone, today);
@@ -46,7 +47,7 @@ public static class DayPlanInputBuilder
         return new DayPlanInput(
             Now: TimeZoneInfo.ConvertTime(nowUtc, zone).ToString(NowFormat, CultureInfo.InvariantCulture),
             Prices: days,
-            Adjustments: adjustments.Select(instruction => AdjustmentOf(instruction, devices, lessons, putBack ?? [], quotas, handbooks ?? [], nowUtc, zone)).ToList(),
+            Adjustments: adjustments.Select(instruction => AdjustmentOf(instruction, devices, lessons, putBack ?? [], quotas, handbooks ?? [], runRecords ?? [], nowUtc, zone)).ToList(),
             Outdoor: OutdoorSensors(devices, nowUtc, zone),
             RecentReviews: recentReviews,
             Event: happened,
@@ -78,6 +79,7 @@ public static class DayPlanInputBuilder
         Dictionary<string, decimal> putBack,
         Dictionary<string, QuotaStatus>? quotas,
         List<Handbook> handbooks,
+        List<RunRecord> runRecords,
         DateTimeOffset nowUtc,
         TimeZoneInfo zone)
     {
@@ -107,7 +109,7 @@ public static class DayPlanInputBuilder
             ReadyBy: adjustment.ReadyBy ?? [],
             ReadyAtLeast: adjustment.ReadyAtLeast,
             Kind: entityId.Split('.')[0],
-            Runs: RunsOf(adjustment.Runs, device, guards),
+            Runs: RunsOf(adjustment.Runs, device, guards, StartedByCode(entityId, runRecords, nowUtc, zone)),
             OnWhenExpensive: adjustment.OnWhenExpensive ? true : null,
             Raise: adjustment.Raise is { } raise ? new RaiseFacts(raise.Step, raise.EveryMinutes) : null,
             GuardAbove: adjustment.GuardAbove,
@@ -163,7 +165,7 @@ public static class DayPlanInputBuilder
 
     // A device is on in any mode but off. One the home does not show, or shows as unavailable, counts as off. Its
     // temperature is the average of the guard sensors, the way RunTemperature reads it when it switches.
-    static RunFacts? RunsOf(AdjustmentRuns? runs, HomeDevice? device, List<SensorReading> guards)
+    static RunFacts? RunsOf(AdjustmentRuns? runs, HomeDevice? device, List<SensorReading> guards, List<string>? startedByCode)
     {
         if (runs is null)
         {
@@ -178,7 +180,20 @@ public static class DayPlanInputBuilder
             .ToList();
         decimal? temperature = values.Count == 0 ? null : Math.Round(values.Average(), 1);
 
-        return new RunFacts(runs.OnMode, runs.MaxMinutes, runs.CheapMaxMinutes, rest, isOn, temperature);
+        return new RunFacts(runs.OnMode, runs.MaxMinutes, runs.CheapMaxMinutes, rest, isOn, temperature, startedByCode);
+    }
+
+    // A record is only written when a run starts or ends, so old starts are dropped here too.
+    static List<string>? StartedByCode(string entityId, List<RunRecord> records, DateTimeOffset nowUtc, TimeZoneInfo zone)
+    {
+        var starts = records
+            .Where(record => record.EntityId == entityId)
+            .SelectMany(record => record.OwnStartsUtc)
+            .Where(start => nowUtc - start < RunSwitcher.OwnStartsKept)
+            .Select(start => TimeZoneInfo.ConvertTime(start, zone).ToString(NowFormat, CultureInfo.InvariantCulture))
+            .ToList();
+
+        return starts.Count == 0 ? null : starts;
     }
 
     // Outdoor sensors are picked by name, because Home Assistant has no outdoor flag. Sorted by entity id, so the input is the same each time.

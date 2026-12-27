@@ -41,6 +41,8 @@ public sealed class EnergyDayFile
 }
 
 // One device's energy over one day of the home's zone. Cost and AverageCost are null when that day's prices had gaps.
+// Estimated is true when the kWh come from the time the switch was on and its power, not from an energy sensor. SensorId
+// is then the switch itself.
 public sealed record EnergyDay(
     DateOnly Day,
     string InstructionId,
@@ -49,4 +51,5 @@ public sealed record EnergyDay(
     decimal Kwh,
     decimal? Cost,
     decimal? AverageCost,
-    string? Unit);
+    string? Unit,
+    bool Estimated = false);

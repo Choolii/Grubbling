@@ -80,19 +80,27 @@ public static class EconomyEndpoints
         return unit?.Replace("/kWh", string.Empty, StringComparison.OrdinalIgnoreCase).Trim();
     }
 
-    // The names of the active adjustments whose device has no energy sensor.
+    // The names of the active adjustments whose device has no energy sensor and cannot be estimated.
     static async Task<List<string>> WithoutSensorAsync(List<Instruction> all, HomeStore homes, Dictionary<string, string> names, CancellationToken ct)
     {
-        var metered = (await homes.LoadAsync(ct)).Devices
-            .Where(profile => profile.EnergySensorId is not null)
-            .Select(profile => profile.EntityId)
-            .ToHashSet();
+        var profiles = (await homes.LoadAsync(ct)).Devices;
 
         return all
             .Where(instruction => instruction.Status == InstructionStatus.Active && instruction.Adjustment is not null)
-            .Where(instruction => !metered.Contains(instruction.Adjustment!.EntityId ?? string.Empty))
+            .Where(instruction => !HasFigure(instruction.Adjustment!, profiles))
             .Select(instruction => names[instruction.Id])
             .ToList();
+    }
+
+    static bool HasFigure(Adjustment adjustment, List<DeviceProfile> profiles)
+    {
+        var profile = profiles.FirstOrDefault(item => item.EntityId == adjustment.EntityId);
+        if (profile?.EnergySensorId is not null)
+        {
+            return true;
+        }
+
+        return profile?.PowerKw is not null && AdjustmentEnergy.CanEstimate(adjustment);
     }
 
     // Each instruction's summary, or the start of its text, so the page names the goal the way the user knows it.

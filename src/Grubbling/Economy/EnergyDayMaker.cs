@@ -4,7 +4,8 @@ using Grubbling.Planner;
 
 namespace Grubbling.Economy;
 
-// What one device's energy cost over one day, from its energy sensor's history and the day's prices. Pure.
+// What one device's energy cost over one day, from its energy sensor's history and the day's prices. A switch with no
+// such sensor is estimated from how long it was on and the power the user gave it. Pure.
 //
 // The sensor counts kWh up. Each rise between two readings is put in the hour of the later reading. A fall is the sensor
 // starting again from zero (a daily or monthly counter), so the new reading itself is the rise. The cost is each hour's
@@ -28,7 +29,54 @@ public static class EnergyDayMaker
             return null;
         }
 
-        var perHour = PerHour(readings, dayStartUtc, dayEndUtc);
+        return FiguresOf(PerHour(readings, dayStartUtc, dayEndUtc), dayStartUtc, dayEndUtc, prices);
+    }
+
+    // An estimate for a switch: the time it was on, times its power. Null when the history never shows it on or off.
+    public static EnergyFigures? FromOnTime(List<EntityState> history, decimal powerKw, DateTimeOffset dayStartUtc, DateTimeOffset dayEndUtc, List<PriceSlot> prices)
+    {
+        var states = history.OrderBy(item => item.LastChanged).ToList();
+        if (!states.Any(state => state.State is "on" or "off"))
+        {
+            return null;
+        }
+
+        var perHour = new Dictionary<DateTimeOffset, decimal>();
+        for (var i = 0; i < states.Count; i++)
+        {
+            if (states[i].State != "on")
+            {
+                continue;
+            }
+
+            var from = Times.Later(states[i].LastChanged, dayStartUtc);
+            var next = i + 1 < states.Count ? states[i + 1].LastChanged : dayEndUtc;
+            var to = next < dayEndUtc ? next : dayEndUtc;
+            AddOnTime(perHour, from, to, powerKw, dayStartUtc);
+        }
+
+        return FiguresOf(perHour, dayStartUtc, dayEndUtc, prices);
+    }
+
+    // Splits one stretch at the hours, so each part gets its own hour's price.
+    static void AddOnTime(Dictionary<DateTimeOffset, decimal> perHour, DateTimeOffset from, DateTimeOffset to, decimal powerKw, DateTimeOffset dayStartUtc)
+    {
+        while (from < to)
+        {
+            var hour = HourOf(from, dayStartUtc);
+            var end = hour.AddHours(1) < to ? hour.AddHours(1) : to;
+            perHour[hour] = perHour.GetValueOrDefault(hour) + powerKw * (decimal)(end - from).TotalHours;
+            from = end;
+        }
+    }
+
+    static DateTimeOffset HourOf(DateTimeOffset at, DateTimeOffset dayStartUtc)
+    {
+        return dayStartUtc.AddHours(Math.Floor((at - dayStartUtc).TotalHours));
+    }
+
+    static EnergyFigures FiguresOf(Dictionary<DateTimeOffset, decimal> perHour, DateTimeOffset dayStartUtc, DateTimeOffset dayEndUtc, List<PriceSlot> prices)
+    {
         var kwh = perHour.Values.Sum();
         if (!PriceCoverage.Covers(prices, dayStartUtc, dayEndUtc))
         {
@@ -82,7 +130,7 @@ public static class EnergyDayMaker
 
             var previous = readings[i - 1].Kwh;
             var rise = value >= previous ? value - previous : value;
-            var hour = dayStartUtc.AddHours(Math.Floor((at - dayStartUtc).TotalHours));
+            var hour = HourOf(at, dayStartUtc);
             perHour[hour] = perHour.GetValueOrDefault(hour) + rise;
         }
 
