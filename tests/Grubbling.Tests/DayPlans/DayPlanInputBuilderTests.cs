@@ -392,6 +392,25 @@ public sealed class DayPlanInputBuilderTests
         Assert.Null(input.Adjustments[0].Handbook);
     }
 
+    [Fact]
+    public void ADeviceThatRunsInTurns_IsToldWhenCodeStartedItInTheLastDay()
+    {
+        var instruction = ActiveAdjustment(guard: null);
+        instruction.Adjustment!.Runs = new AdjustmentRuns { OnMode = "heat", MaxMinutes = 45 };
+        var record = new RunRecord
+        {
+            EntityId = "climate.heat_pump",
+            OwnStartsUtc = [NowUtc.AddHours(-30), NowUtc.AddHours(-2)]
+        };
+
+        var input = DayPlanInputBuilder.Build(
+            NowUtc, Zone, Prices(Hours(PlannerRig.FridayStartUtc, 24, 1m)), [instruction], [], "Nothing yet.", [],
+            runRecords: [record]);
+
+        var started = Assert.Single(input.Adjustments[0].Runs!.StartedByCode!);
+        Assert.Equal(TimeZoneInfo.ConvertTime(NowUtc.AddHours(-2), Zone).ToString("yyyy-MM-dd HH:mm"), started);
+    }
+
     static DayPlanInput Build(
         Dictionary<string, HomeDevice> devices,
         Instruction? instruction = null,

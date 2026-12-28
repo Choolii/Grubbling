@@ -10,9 +10,6 @@ namespace Grubbling.DayPlans;
 // A failed or slow call gives no plan. The caller then goes on with the plan before it (see PlanWithoutAi).
 public sealed class DayPlanMaker(LlmClient llm, ProviderStore providers, ILogger<DayPlanMaker> logger)
 {
-    // Both tries together get this long. A slow model must not hold up the planner for minutes.
-    static readonly TimeSpan PlanCap = TimeSpan.FromSeconds(90);
-
     const string ResourceName = "Grubbling.DayPlan.md";
 
     static readonly JsonSerializerOptions InputOptions = new(JsonSerializerDefaults.Web);
@@ -31,11 +28,10 @@ public sealed class DayPlanMaker(LlmClient llm, ProviderStore providers, ILogger
         var modelName = $"{model.ProviderName} · {model.Model}";
         var messages = new List<ChatMessage> { ChatMessage.User(JsonSerializer.Serialize(input, InputOptions)) };
 
-        using var cap = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        cap.CancelAfter(PlanCap);
+        // Each call gets the provider's own timeout (see LlmClient), which the user sets for a slow model.
         try
         {
-            var first = await AskAsync(model, messages, cap.Token);
+            var first = await AskAsync(model, messages, ct);
             if (first.Plan is not null)
             {
                 return new DayPlanAnswer(first.Plan, modelName, string.Empty);
@@ -46,7 +42,7 @@ public sealed class DayPlanMaker(LlmClient llm, ProviderStore providers, ILogger
             messages.Add(ChatMessage.User(
                 $"Your answer could not be used: {first.Problem}. Answer with only the JSON object in the format described."));
 
-            var second = await AskAsync(model, messages, cap.Token);
+            var second = await AskAsync(model, messages, ct);
             if (second.Plan is not null)
             {
                 return new DayPlanAnswer(second.Plan, modelName, string.Empty);
@@ -58,7 +54,7 @@ public sealed class DayPlanMaker(LlmClient llm, ProviderStore providers, ILogger
         catch (Exception ex) when (IsPlanFailure(ex, ct))
         {
             logger.LogWarning(ex, "Making the day plan did not work. It is tried again when the next plan is due.");
-            return new DayPlanAnswer(null, null, NoAnswerText(ex));
+            return new DayPlanAnswer(null, null, NoAnswerText(ex, model.TimeoutSeconds));
         }
     }
 
@@ -70,7 +66,7 @@ public sealed class DayPlanMaker(LlmClient llm, ProviderStore providers, ILogger
     }
 
     // The failures that mean the plan did not work: the AI or Home Assistant did not answer, the provider is set up wrong,
-    // or the cap ran out. A cancelled pass is not one of them, so it still stops the caller.
+    // or the timeout ran out. A cancelled pass is not one of them, so it still stops the caller.
     static bool IsPlanFailure(Exception ex, CancellationToken ct)
     {
         if (ex is HttpRequestException or InvalidOperationException)
@@ -82,11 +78,11 @@ public sealed class DayPlanMaker(LlmClient llm, ProviderStore providers, ILogger
     }
 
     // The failure in one sentence, with what the provider said, so the timeline shows why the plan is missing.
-    public static string NoAnswerText(Exception ex)
+    public static string NoAnswerText(Exception ex, int timeoutSeconds)
     {
         if (ex is OperationCanceledException)
         {
-            return $"The AI did not answer within {PlanCap.TotalSeconds:0} s.";
+            return $"The AI did not answer within {timeoutSeconds} s.";
         }
 
         var reason = ShortReason(ex.Message);

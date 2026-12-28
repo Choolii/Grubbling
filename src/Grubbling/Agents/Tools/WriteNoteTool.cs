@@ -19,7 +19,7 @@ public sealed class WriteNoteTool(ActionLog log, TimeProvider timeProvider) : IA
         {
           "type": "object",
           "properties": {
-            "text": { "type": "string", "description": "At most 300 characters" }
+            "text": { "type": "string", "description": "In English, at most 300 characters" }
           },
           "required": ["text"]
         }

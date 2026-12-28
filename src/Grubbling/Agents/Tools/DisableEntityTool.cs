@@ -28,7 +28,7 @@ public sealed class DisableEntityTool(
           "type": "object",
           "properties": {
             "entityId": { "type": "string", "description": "The entity to disable, such as sensor.plug_voltage" },
-            "reason": { "type": "string", "description": "Why, in one sentence, at most 200 characters" }
+            "reason": { "type": "string", "description": "Why, in one English sentence, at most 200 characters" }
           },
           "required": ["entityId", "reason"]
         }

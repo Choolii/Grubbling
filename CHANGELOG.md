@@ -3,10 +3,48 @@
 The add-on's version goes up with every build, so Home Assistant notices an update. A release has the same number as the
 add-on, with a tag and a section here. Not every version is released, so the numbers can skip.
 
-## 0.54.1, 2026-12-25
+## 0.54.1, 2026-12-28
+
+### A release has the add-on's number
 
 - A release now has the same number as the add-on in Home Assistant.
-- The look through the home no longer says that it stopped before it finished, when it ended just as the page asked.
+
+### The log is in English
+
+- What the AI writes into the log is now in English, like the rest of the log: the day plan and the coming days, the
+  agents' notes, notifications and reasons, and the description of a learned price sensor.
+- The chat and the questions about an instruction are still in your language, and names and texts you wrote stay as
+  they are. Entries already in the log are not translated.
+
+### A slow model gets its full time for the day plan
+
+- The day plan waits as long as the AI provider's timeout under Settings (120 seconds unless you changed it), not a
+  fixed 90 seconds.
+
+### Fewer day plans for a place that runs in turns
+
+- A watch on the sensor of a place heated in runs lies at least 1 degree under its floor, so normal heating no longer
+  makes a new day plan each time the temperature passes the floor.
+
+### Economy counts switches without an energy sensor, and says what it leaves out
+
+- A switch that runs in turns or waits for cheap hours, and has its power in kW but no energy sensor, is estimated from
+  the time it was on. It is marked as estimated.
+- The net says how many adjustments are not counted, and **Goals saved** says when no goal has run.
+
+### Home says when your agents wait for you
+
+- A line at the top of Home says how many requests and suggestions from the agents wait, and goes to their card.
+
+### A device that was unavailable gets the call when it comes back
+
+- When a device is still unavailable after the second try, Grubbling sends the call again if the device comes back
+  within an hour, unless a newer call, a change by hand or a paused instruction says otherwise.
+
+### A place that runs in turns is planned all day
+
+- The day plan is told when code had to start a heater by itself because the place got too cold, and is asked to plan
+  those runs ahead, in cheaper hours.
 
 ## v0.1.0-alpha (add-on 0.54.0), 2026-12-25
 

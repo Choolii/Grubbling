@@ -64,8 +64,8 @@ Fields:
   96 entries a day means 15 minutes, and 24 entries a day means 60 minutes.
 - `factor`: multiplies each price. Factor turns the list's unit into the sensor's unit. See the scale below.
 - `unit`: the text shown after a price. Use the sensor's unit_of_measurement. Use null when unsure.
-- `description`: one plain sentence for the user, such as "Today's and tomorrow's prices from the attribute day_slots, in
-  15-minute slots." Never write entity ids in it.
+- `description`: one plain sentence for the user, in English because it is written to the log, such as
+  "Today's and tomorrow's prices from the attribute day_slots, in 15-minute slots." Never write entity ids in it.
 
 ## Times, slots and scale
 

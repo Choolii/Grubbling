@@ -124,11 +124,16 @@ the run, so give it the temperature you aim for as its "value".
 - Leave at least "runs.restMinutes" between two runs, or code strikes the second.
 - "runs.isOn" says whether the device is on now.
 - "runs.temperature" is the average of "guardSensors", and it alone counts: code compares it, not any one sensor, with
-  "guardBelow" and "guardAbove". One sensor over "guardAbove" stops nothing while the average is under it.- Plan the runs in the cheapest hours that still keep the temperature above "guardBelow". Use the outdoor temperature
-  and the sensor's reading to judge how often it needs a run. Use the building's "heatModel" to judge how long a run
-  takes to warm the place, so a pre-heat starts early enough. Put a watch on the sensor a little above "guardBelow", so a
-  cold spell makes a new plan. If it falls under "guardBelow" with no run planned, code runs the device for
-  "maxMinutes" by itself.
+  "guardBelow" and "guardAbove". One sensor over "guardAbove" stops nothing while the average is under it.- Keeping the place warm is your job for the whole time you have prices, not only before an expensive stretch. Plan
+  every run it needs to stay above "guardBelow", as often as it cools, each in the cheapest time before it would be too
+  cold. Use the outdoor temperature and the sensor's reading to judge how often that is. Use the building's "heatModel"
+  to judge how long a run takes to warm the place, so a run or a pre-heat starts early enough.
+- If it falls under "guardBelow" with no run planned, code runs the device for "maxMinutes" by itself, whatever the
+  price. That is an emergency net, not a part of your plan. "runs.startedByCode" lists when it had to in the last day:
+  plan runs that are close enough together, and early enough, that it does not happen again. The times between them show
+  how fast the place cools.
+- The place goes up and down between the runs, so do not watch for that. A watch on its sensor is for a real fall, such
+  as a heater that does not heat. Code puts its "below" at least 1 degree under "guardBelow".
 - When "guardAbove" is set, code ends a run as soon as "runs.temperature" is over it, and starts no run while it is.
   Plan the runs to keep the place between "guardBelow" and "guardAbove".
 
@@ -204,8 +209,9 @@ Leave them out on a flat day.
 
 ## Language
 
-Write the outlook and the reasons in the language of the adjustments' "text". Keep numbers as plain figures, with
-the unit of the price or the setting.
+Write the outlook and the reasons in English, whatever language the adjustments' "text" is in: they are written to
+the log, which is in English. Keep names of devices and rooms as they are. Keep numbers as plain figures, with the unit
+of the price or the setting.
 
 ## Answer format
 

@@ -20,6 +20,10 @@ public sealed record RunRecord
     // A run code started by itself, because the temperature fell under the floor with no run planned.
     public bool IsSafety { get; init; }
 
+    // When code started a run by itself in the last day (see RunSwitcher.OwnStartsKept). The day plan reads it, so it can
+    // plan those runs in cheaper hours instead.
+    public List<DateTimeOffset> OwnStartsUtc { get; init; } = [];
+
     // When a call last failed. The device is left alone until the retry time (see RunSwitcher.RetryAfter).
     public DateTimeOffset? LastTryUtc { get; init; }
 }

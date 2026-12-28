@@ -26,6 +26,9 @@ public sealed class RunSwitcher(
     // A call that failed is tried again after this long, as for the other adjustments.
     public static readonly TimeSpan RetryAfter = AdjustmentActions.RetryAfter;
 
+    // How long a run code started by itself is remembered for the day plan.
+    public static readonly TimeSpan OwnStartsKept = TimeSpan.FromHours(24);
+
     const string OffMode = "off";
 
     public async Task RunAsync(CancellationToken ct)
@@ -131,7 +134,8 @@ public sealed class RunSwitcher(
                 IsOn = true,
                 SinceUtc = situation.NowUtc,
                 Cheap = cheap,
-                IsSafety = isSafety
+                IsSafety = isSafety,
+                OwnStartsUtc = OwnStarts(situation, isSafety)
             };
 
             await runs.PutAsync(started, ct);
@@ -234,6 +238,19 @@ public sealed class RunSwitcher(
 
         var limit = runsNow.LimitFor(record.Cheap);
         return $"It has run for {(int)limit.TotalMinutes} minutes, the longest run allowed.";
+    }
+
+    static List<DateTimeOffset> OwnStarts(RunSituation situation, bool isSafety)
+    {
+        var earlier = situation.Record?.OwnStartsUtc ?? [];
+        var starts = earlier.Where(start => situation.NowUtc - start < OwnStartsKept).ToList();
+
+        if (isSafety)
+        {
+            starts.Add(situation.NowUtc);
+        }
+
+        return starts;
     }
 
     // A dry run counts as a call that went through, so the record shows the run and its end.

@@ -12,7 +12,7 @@ public sealed class DayPlanNoAnswerTests
     {
         var ex = new HttpRequestException("LLM request failed with status 429: {\"error\": \"rate limit\"}", null, HttpStatusCode.TooManyRequests);
 
-        var text = DayPlanMaker.NoAnswerText(ex);
+        var text = DayPlanMaker.NoAnswerText(ex, 120);
 
         Assert.Equal("The AI did not answer (LLM request failed with status 429: {\"error\": \"rate limit\"}).", text);
     }
@@ -20,9 +20,9 @@ public sealed class DayPlanNoAnswerTests
     [Fact]
     public void ATimeout_SaysHowLongItWaited()
     {
-        var text = DayPlanMaker.NoAnswerText(new TaskCanceledException());
+        var text = DayPlanMaker.NoAnswerText(new TaskCanceledException(), 120);
 
-        Assert.Equal("The AI did not answer within 90 s.", text);
+        Assert.Equal("The AI did not answer within 120 s.", text);
     }
 
     [Fact]
@@ -30,7 +30,7 @@ public sealed class DayPlanNoAnswerTests
     {
         var ex = new HttpRequestException(new string('x', 500));
 
-        var text = DayPlanMaker.NoAnswerText(ex);
+        var text = DayPlanMaker.NoAnswerText(ex, 120);
 
         Assert.Contains("x…)", text);
         Assert.True(text.Length < 250);

@@ -29,7 +29,7 @@ public sealed class PurgeHistoryTool(
           "properties": {
             "entityId": { "type": "string", "description": "The entity whose old history to clear, such as sensor.plug_power" },
             "keepDays": { "type": "integer", "minimum": 2, "maximum": 365, "description": "The days of history to keep, from 2 to 365, such as 7" },
-            "reason": { "type": "string", "description": "Why, in one sentence, at most 200 characters" }
+            "reason": { "type": "string", "description": "Why, in one English sentence, at most 200 characters" }
           },
           "required": ["entityId", "keepDays", "reason"]
         }
