@@ -3,7 +3,7 @@
 The add-on's version goes up with every build, so Home Assistant notices an update. A release has the same number as the
 add-on, with a tag and a section here. Not every version is released, so the numbers can skip.
 
-## Unreleased
+## 0.54.2, 2026-12-29
 
 - Tapping a notification opens Grubbling also when it was installed from the repository. It only worked for a local copy.
 
