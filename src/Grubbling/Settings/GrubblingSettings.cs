@@ -31,6 +31,10 @@ public sealed class GrubblingSettings
     // there is no ingress, so a developer opens the page directly.
     public bool OnlyIngress { get; set; }
 
+    // Where Home Assistant shows the Grubbling page, which a tap on a notification opens. The add-on reads it from its own
+    // host name (see AddonOptions).
+    public string PanelPath { get; set; } = "/local_grubbling";
+
     // The most the AI may cost in one UTC day, in the currency of the models' prices. Null means no limit (see AiLimit).
     public decimal? AiDailyLimit { get; set; }
 
@@ -44,7 +48,8 @@ public sealed class GrubblingSettings
     {
         var settings = configuration.GetSection("Grubbling").Get<GrubblingSettings>() ?? new GrubblingSettings();
 
-        AddonOptions.ApplySupervisorConnection(settings, configuration[AddonOptions.SupervisorTokenKey]);
+        AddonOptions.ApplySupervisorConnection(
+            settings, configuration[AddonOptions.SupervisorTokenKey], configuration[AddonOptions.HostNameKey]);
 
         return settings;
     }

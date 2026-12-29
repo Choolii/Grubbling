@@ -77,7 +77,7 @@ public sealed class ProblemNotifier(
         try
         {
             await homeAssistant.CallServiceAsync(NotifyTargets.Domain, NotifyTargets.ServiceOf(service),
-                new { title = Title, message, data = new { url = AgentActionNotifier.OpenUrl, clickAction = AgentActionNotifier.OpenUrl } }, ct);
+                new { title = Title, message, data = new { url = settings.PanelPath, clickAction = settings.PanelPath } }, ct);
         }
         catch (HttpRequestException ex)
         {

@@ -15,9 +15,6 @@ public sealed class AgentActionNotifier(
     TimeProvider timeProvider,
     ILogger<AgentActionNotifier> logger)
 {
-    // The address a tap on the notification opens: the Grubbling page in Home Assistant.
-    public const string OpenUrl = "/local_grubbling";
-
     public async Task NotifyAsync(Agent agent, AgentActionRequest request, CancellationToken ct)
     {
         if (settings.DryRun || agent.NotifyTargets.Count == 0)
@@ -55,7 +52,7 @@ public sealed class AgentActionNotifier(
             try
             {
                 await homeAssistant.CallServiceAsync(NotifyTargets.Domain, NotifyTargets.ServiceOf(target),
-                    new { title, message, data = new { url = OpenUrl, clickAction = OpenUrl } }, ct);
+                    new { title, message, data = new { url = settings.PanelPath, clickAction = settings.PanelPath } }, ct);
                 sent.Add(target);
             }
             catch (HttpRequestException ex)

@@ -17,9 +17,12 @@ public static class AddonOptions
     // Home Assistant sets this in the add-on's environment. Read it through IConfiguration.
     public const string SupervisorTokenKey = "SUPERVISOR_TOKEN";
 
+    // The container's host name, which the Supervisor takes from the add-on's id.
+    public const string HostNameKey = "HOSTNAME";
+
     const LogLevel DefaultLogLevel = LogLevel.Information;
 
-    public static void ApplySupervisorConnection(GrubblingSettings settings, string? supervisorToken)
+    public static void ApplySupervisorConnection(GrubblingSettings settings, string? supervisorToken, string? hostName = null)
     {
         if (string.IsNullOrWhiteSpace(supervisorToken))
         {
@@ -30,6 +33,18 @@ public static class AddonOptions
         settings.HomeAssistantToken = supervisorToken;
         settings.DataDirectory = AddonDataDirectory;
         settings.OnlyIngress = true;
+
+        if (!string.IsNullOrWhiteSpace(hostName))
+        {
+            settings.PanelPath = PanelPathOf(hostName);
+        }
+    }
+
+    // The add-on's id depends on where it was installed from: local_grubbling for a local copy, and a code for the
+    // repository followed by _grubbling otherwise. The host name is that id with "-" for "_".
+    static string PanelPathOf(string hostName)
+    {
+        return "/" + hostName.Replace('-', '_');
     }
 
     public static LogLevel ReadLogLevel(string path = DefaultPath)
